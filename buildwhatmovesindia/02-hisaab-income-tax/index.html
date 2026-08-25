@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="en" data-grammar="card" data-contrast="normal" data-motion="full">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HISAAB · हिसाब — your tax year, in both legal vocabularies</title>
+<meta name="description" content="Independent UX prototype reimagining the Income Tax e-filing journey for 2026, when the Income-tax Act 2025 and the 1961 Act run in parallel. Includes the Rosetta terminology translator. All figures are sample data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   HISAAB — ledger idiom.
+   Palette derived from a bound Indian cash book: warm paper,
+   ink blue-black, faint blue ruling, a madder margin rule.
+   Accounting red ONLY for amounts owed; muted green ONLY for
+   amounts due back. Statuses carry shape + text, never colour alone.
+   ============================================================ */
+:root{
+  --text-scale:1;
+  --paper:#f6f1e3;        /* ledger page */
+  --paper-2:#ece3cc;      /* older page / panels */
+  --paper-3:#fbf8ee;      /* fresh slip */
+  --ink:#1d2b38;          /* fountain-pen blue-black */
+  --ink-2:#53626d;
+  --ink-3:#7e8a92;
+  --rule:#c8d3d9;         /* faint blue ruling */
+  --rule-2:#9db0bb;
+  --owed:#9c3a31;         /* accounting red — amounts owed ONLY */
+  --back:#2d6a4c;         /* muted green — amounts due back ONLY */
+  --act:#1e4e79;          /* ink-blue links & actions */
+  --focus:#123c63;
+  --margin:#c9837b;       /* decorative madder margin rule (see fingerprint.md) */
+}
+html[data-contrast="high"]{
+  --paper:#ffffff; --paper-2:#f2f2f2; --paper-3:#ffffff;
+  --ink:#000000; --ink-2:#1a1a1a; --ink-3:#333333;
+  --rule:#4d4d4d; --rule-2:#262626;
+  --owed:#7a1408; --back:#0b4a2f; --act:#002c8a; --focus:#000000;
+  --margin:#5b5b5b;
+}
+*{box-sizing:border-box}
+html{font-size:calc(100% * var(--text-scale));}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:'IBM Plex Serif', Georgia, 'Times New Roman', serif;
+  line-height:1.55; font-size:1rem;
+}
+html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-motion="reduced"] *::after{
+  animation:none !important; transition:none !important;
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important; transition:none !important;}
+}
+.mono{font-family:'IBM Plex Mono', ui-monospace, Consolas, 'Courier New', monospace;}
+.num{font-variant-numeric:tabular-nums lining-nums; font-feature-settings:"tnum" 1; text-align:right; white-space:nowrap;}
+.visually-hidden{position:absolute !important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
+[hidden]{display:none !important;}
+
+a{color:var(--act); text-decoration:underline; text-underline-offset:2px;}
+a:hover{text-decoration-thickness:2px;}
+:focus-visible{outline:3px solid var(--focus); outline-offset:2px; border-radius:1px;}
+.skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:var(--paper-3);padding:.7rem 1.2rem;z-index:200;}
+.skip:focus{left:8px;top:8px;}
+
+/* ---------- provenance + legend ---------- */
+.provenance{
+  background:var(--paper-2); border-bottom:1px solid var(--rule-2);
+  font-size:.83rem; color:var(--ink-2); padding:.45rem 0; text-align:center;
+}
+.legend-line{
+  font-size:.8rem; color:var(--ink-2); padding:.3rem 0;
+  border-bottom:1px solid var(--rule);
+}
+.sample, data.sample{
+  border-bottom:1px dotted var(--ink-2); font-style:normal; color:inherit;
+}
+.sample-tag{
+  font-family:'IBM Plex Mono', ui-monospace, Consolas, monospace;
+  font-size:.6rem; letter-spacing:.07em; text-transform:uppercase;
+  border:1px solid var(--rule-2); color:var(--ink-2); padding:0 .3em;
+  vertical-align:.15em; margin-left:.25em; white-space:nowrap;
+}
+
+/* ---------- masthead ---------- */
+.wrap{max-width:1120px; margin:0 auto; padding:0 16px;}
+header.masthead{border-bottom:3px double var(--ink); background:var(--paper);}
+.mast-top{display:flex; flex-wrap:wrap; align-items:baseline; gap:.6rem 1.2rem; padding:.8rem 0 .4rem;}
+.brand{font-size:1.55rem; font-weight:600; letter-spacing:.015em; margin:0;}
+.brand .hi{font-weight:400;}
+.tagline{font-size:.85rem; color:var(--ink-2); margin:0;}
+.pos-line{margin-left:auto; font-size:.9rem; text-align:right;}
+.mast-tools{display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; padding:.35rem 0 .6rem;}
+.findbox{display:flex; gap:.4rem; flex:1 1 260px; max-width:460px;}
+.findbox input{
+  flex:1; font:inherit; font-size:.92rem; padding:.5rem .6rem; min-height:44px;
+  border:1px solid var(--rule-2); background:var(--paper-3); color:var(--ink); min-width:0;
+}
+.find-results{font-size:.88rem; padding:.2rem 0 .5rem;}
+.find-results ul{margin:.2rem 0; padding-left:1.2rem;}
+nav.primary{border-top:1px solid var(--rule);}
+nav.primary ul{list-style:none; display:flex; flex-wrap:wrap; margin:0; padding:0;}
+nav.primary a{
+  display:inline-block; padding:.6rem .7rem; min-height:44px; text-decoration:none;
+  font-size:.88rem; color:var(--ink); border-bottom:3px solid transparent;
+}
+nav.primary a:hover{border-bottom-color:var(--rule-2);}
+nav.primary a[aria-current="page"]{border-bottom-color:var(--ink); font-weight:600;}
+
+/* ---------- buttons ---------- */
+.btn{
+  font:inherit; font-size:.92rem; background:var(--paper-3); color:var(--ink);
+  border:1.5px solid var(--ink); padding:.5rem 1rem; min-height:44px;
+  cursor:pointer; border-radius:2px;
+}
+.btn:hover{background:var(--paper-2);}
+.btn-primary{background:var(--ink); color:var(--paper-3);}
+.btn-primary:hover{background:#31465a; color:#fff;}
+.btn-quiet{border-color:var(--rule-2); color:var(--ink-2); min-height:36px; padding:.25rem .7rem; font-size:.82rem;}
+.btn[disabled]{opacity:.45; cursor:not-allowed;}
+html[data-grammar="path"] .btn{min-height:52px; font-size:1.02rem;}
+
+/* ---------- verify alert (unmissable) ---------- */
+.alert-verify{
+  border-top:3px double var(--ink); border-bottom:3px double var(--ink);
+  background:var(--paper-2); padding:.7rem 0;
+}
+.alert-verify .inner{display:flex; flex-wrap:wrap; gap:.6rem 1rem; align-items:center;}
+.alert-verify strong{font-size:1.02rem;}
+.mark{display:inline-block; vertical-align:-.1em; margin-right:.35em;}
+
+/* ---------- main / folio ---------- */
+main{display:block; padding:1.2rem 0 2.5rem; min-height:50vh;}
+.folio{border-left:3px double var(--margin); padding-left:22px;}
+@media (max-width:640px){ .folio{border-left-width:2px; padding-left:12px;} }
+.folio-head{display:flex; align-items:baseline; gap:1rem; border-bottom:2px solid var(--ink); padding-bottom:.35rem; margin-bottom:1rem; flex-wrap:wrap;}
+.folio-head h1{font-size:1.45rem; margin:0; font-weight:600;}
+.folio-no{margin-left:auto; font-family:'IBM Plex Mono',monospace; font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-2); white-space:nowrap;}
+.crumb{font-size:.8rem; color:var(--ink-2); margin:0 0 .4rem;}
+.colhead{font-family:'IBM Plex Mono',monospace; text-transform:uppercase; font-size:.66rem; letter-spacing:.09em; color:var(--ink-2); font-weight:400;}
+
+/* ---------- ledger tables ---------- */
+table.ledger{width:100%; border-collapse:collapse; font-size:.95rem;}
+table.ledger caption{text-align:left; font-size:.8rem; color:var(--ink-2); padding-bottom:.3rem;}
+table.ledger th{text-align:left; padding:.35rem .5rem; border-bottom:2px solid var(--ink);}
+table.ledger td{padding:.42rem .5rem; border-bottom:1px solid var(--rule); vertical-align:top;}
+table.ledger tr.total td{border-top:3px double var(--ink); border-bottom:none; font-weight:600;}
+table.ledger .num{text-align:right;}
+.tblwrap{overflow-x:auto;}
+.amt-owed{color:var(--owed); font-weight:600;}
+.amt-back{color:var(--back); font-weight:600;}
+html[data-grammar="rail"] table.ledger{font-size:.86rem;}
+html[data-grammar="rail"] table.ledger td{padding:.22rem .4rem;}
+
+/* ---------- status marks (shape + text, never colour alone) ---------- */
+.st{display:inline-block; width:.75em; height:.75em; border:1.6px solid var(--ink); vertical-align:baseline; margin-right:.4em;}
+.st-done{background:var(--ink); border-radius:50%;}
+.st-open{border-radius:50%; background:transparent;}
+.st-other{background:transparent; transform:rotate(45deg);}
+.st-attn{width:0;height:0;border:none;border-left:.5em solid transparent;border-right:.5em solid transparent;border-bottom:.85em solid var(--ink);}
+.st-changed{border-radius:0; background:var(--paper); border-style:double; border-width:3px;}
+
+/* ---------- question blocks (Tax Home) ---------- */
+.qgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px;}
+.qblock{background:var(--paper-3); border:1px solid var(--rule-2); padding:.9rem 1rem 1rem; position:relative;}
+.qblock h2{font-size:1.02rem; margin:0 0 .55rem; border-bottom:1px solid var(--rule); padding-bottom:.35rem;}
+.qblock ul{margin:.3rem 0; padding-left:1.1rem;}
+.qblock li{margin:.35rem 0;}
+html[data-grammar="rail"] .qgrid{display:block;}
+html[data-grammar="rail"] .qblock{background:transparent; border:none; border-bottom:1px solid var(--rule); padding:.5rem 0 .7rem;}
+html[data-grammar="path"] .qgrid{display:block; max-width:640px;}
+html[data-grammar="path"] .qblock{display:none; font-size:1.06rem; padding:1.2rem;}
+html[data-grammar="path"] .qblock.q-active{display:block;}
+.path-controls{display:none; gap:.8rem; margin-top:1rem; max-width:640px;}
+html[data-grammar="path"] .path-controls{display:flex;}
+.path-progress{font-size:.85rem; color:var(--ink-2); align-self:center; margin-left:auto;}
+.help-aside{font-size:.85rem; color:var(--ink-2); border-left:3px solid var(--rule-2); padding:.3rem .7rem; margin:.6rem 0;}
+html[data-grammar="rail"] .help-aside{display:none;}
+
+/* ---------- chips (provenance) ---------- */
+.chip{
+  display:inline-flex; align-items:center; gap:.35em;
+  font-family:'IBM Plex Mono',monospace; font-size:.66rem; letter-spacing:.03em;
+  border:1px solid var(--rule-2); border-radius:999px; padding:.1em .6em;
+  color:var(--ink-2); background:var(--paper-3); white-space:nowrap; vertical-align:.1em;
+}
+.chip svg{flex:none;}
+.chip-rule{border-color:var(--ink-2);}
+.chip-data{border-style:dashed;}
+.chip-draft{border-style:dotted; border-color:var(--owed); color:var(--owed);}
+
+/* ---------- calc expanders ---------- */
+details.calc{border:1px solid var(--rule); background:var(--paper-3); margin:.5rem 0; font-size:.9rem;}
+details.calc > summary{cursor:pointer; padding:.55rem .8rem; min-height:44px; display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; list-style:none;}
+details.calc > summary::before{content:"+"; font-family:'IBM Plex Mono',monospace; font-weight:600;}
+details.calc[open] > summary::before{content:"−";}
+details.calc > summary::-webkit-details-marker{display:none;}
+details.calc .calc-body{padding:.2rem .8rem .8rem; border-top:1px solid var(--rule);}
+.rulecite{font-size:.74rem; color:var(--ink-2); font-family:'IBM Plex Mono',monospace;}
+
+/* ---------- rosetta ---------- */
+.rosetta-panel{
+  position:fixed; top:0; right:0; height:100%; width:min(440px,100%);
+  background:var(--paper-3); border-left:3px double var(--ink); z-index:90;
+  overflow-y:auto; padding:1rem 1.1rem 2rem;
+}
+.rosetta-panel h2{margin-top:.2rem;}
+.rosetta-row{border-bottom:1px solid var(--rule); padding:.55rem 0; font-size:.9rem;}
+.rosetta-row .old-term{color:var(--ink-2); display:block;}
+.rosetta-row .new-term{display:block;}
+.rosetta-arrow{font-family:'IBM Plex Mono',monospace; color:var(--ink-3); font-size:.8rem;}
+.rosetta-kind{float:right;}
+.rosetta-search{width:100%; font:inherit; padding:.55rem .6rem; min-height:44px; border:1px solid var(--rule-2); background:var(--paper); color:var(--ink);}
+.dir-toggle{display:flex; gap:0; margin:.5rem 0;}
+.dir-toggle button{flex:1;}
+
+/* ---------- dialogs ---------- */
+.dialog-scrim{position:fixed; inset:0; background:rgba(29,43,56,.5); z-index:100; display:grid; place-items:center; padding:16px;}
+.dialog-card{background:var(--paper-3); border:2px solid var(--ink); max-width:600px; width:100%; max-height:90vh; overflow-y:auto; padding:1.1rem 1.2rem;}
+.dialog-card h2{margin-top:0;}
+.fit-row{display:flex; flex-wrap:wrap; align-items:center; gap:.5rem .8rem; padding:.55rem 0; border-bottom:1px solid var(--rule);}
+.fit-row > .fit-label{flex:0 0 9.5em; font-weight:600; font-size:.92rem;}
+.seg{display:inline-flex; flex-wrap:wrap; gap:0;}
+.seg button{border:1.5px solid var(--ink); background:var(--paper-3); font:inherit; font-size:.85rem; padding:.4rem .8rem; min-height:44px; cursor:pointer; margin-left:-1.5px;}
+.seg button[aria-pressed="true"]{background:var(--ink); color:var(--paper-3);}
+input[type="range"]{min-height:44px; flex:1; max-width:220px; accent-color:var(--ink);}
+textarea{font-family:'IBM Plex Mono',monospace; font-size:.8rem; width:100%; border:1px solid var(--rule-2); background:var(--paper); color:var(--ink); padding:.5rem;}
+
+/* ---------- forms ---------- */
+.field{margin:.9rem 0; max-width:560px;}
+.field label{display:block; font-weight:600; font-size:.95rem; margin-bottom:.25rem;}
+.field .fhelp{font-size:.83rem; color:var(--ink-2); margin:.15rem 0 .3rem;}
+.field input[type="text"], .field input[type="number"], .field select{
+  font:inherit; width:100%; padding:.55rem .6rem; min-height:44px;
+  border:1px solid var(--rule-2); background:var(--paper-3); color:var(--ink);
+}
+.field .ferr{color:var(--owed); font-size:.88rem; margin-top:.3rem;}
+.explain-block{border:1px dashed var(--rule-2); background:var(--paper-3); padding:.6rem .8rem; font-size:.88rem; margin-top:.4rem;}
+fieldset{border:1px solid var(--rule-2); padding:.6rem .9rem; margin:.8rem 0; max-width:560px;}
+legend{font-weight:600; padding:0 .4em;}
+.choice{display:flex; gap:.6rem; align-items:flex-start; padding:.45rem 0; min-height:44px;}
+.choice input{width:1.25rem; height:1.25rem; margin-top:.2rem; accent-color:var(--ink); flex:none;}
+
+/* ---------- stages (refund) ---------- */
+.stage{display:flex; gap:.8rem; border-bottom:1px solid var(--rule); padding:.7rem 0;}
+.stage .stg-mark{flex:none; width:2rem; text-align:center; font-family:'IBM Plex Mono',monospace;}
+.stage h3{margin:0 0 .2rem; font-size:1rem;}
+.stage p{margin:.2rem 0;}
+.stage.current{background:var(--paper-3); outline:1px solid var(--rule-2); padding:.7rem .6rem;}
+
+/* ---------- receipt ---------- */
+.receipt{background:var(--paper-3); border:2px solid var(--ink); max-width:640px; padding:1.2rem 1.4rem; margin:.8rem 0;}
+.receipt h2{border-bottom:2px solid var(--ink); padding-bottom:.3rem;}
+.receipt .refbig{font-family:'IBM Plex Mono',monospace; font-size:1.5rem; letter-spacing:.12em; font-weight:600; word-spacing:.3em;}
+.receipt dl{margin:.6rem 0;}
+.receipt dt{font-weight:600; margin-top:.6rem;}
+.receipt dd{margin:0 0 .2rem;}
+.not-happened{border:1.5px solid var(--owed); padding:.6rem .8rem; margin:.7rem 0;}
+.chain{font-family:'IBM Plex Mono',monospace; font-size:.7rem; color:var(--ink-2); border-top:1px dashed var(--rule-2); margin-top:.8rem; padding-top:.5rem; overflow-x:auto;}
+.receipt--thermal{max-width:250px; font-family:'IBM Plex Mono',monospace; font-size:.72rem; line-height:1.45; padding:.8rem .7rem; border:1px dashed var(--ink-2);}
+.receipt--thermal h2{font-size:.85rem; border-bottom:1px dashed var(--ink);}
+.receipt--thermal .refbig{font-size:.95rem; letter-spacing:.08em;}
+.receipt--thermal dl dt{margin-top:.4rem;}
+.receipt--thermal .chain{display:none;}
+
+/* ---------- pro (rail) ---------- */
+table.pro{width:100%; border-collapse:collapse; font-size:.84rem;}
+table.pro th{border-bottom:2px solid var(--ink); text-align:left; padding:.3rem .45rem; white-space:nowrap;}
+table.pro th button{font:inherit; background:none; border:none; cursor:pointer; padding:.2rem; min-height:36px; color:inherit; font-weight:600;}
+table.pro th .sortmark{font-family:'IBM Plex Mono',monospace; color:var(--ink-3);}
+table.pro td{border-bottom:1px solid var(--rule); padding:.3rem .45rem;}
+table.pro tbody tr:focus, table.pro tbody tr.rowsel{outline:2px solid var(--focus); outline-offset:-2px; background:var(--paper-3);}
+.kbd{font-family:'IBM Plex Mono',monospace; font-size:.78em; border:1px solid var(--rule-2); border-bottom-width:2.5px; padding:0 .35em; border-radius:3px; background:var(--paper-3);}
+
+/* ---------- failure screens ---------- */
+.fail-screen{max-width:760px;}
+.fail-kind{font-family:'IBM Plex Mono',monospace; font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-2);}
+.fail-box{border:2px solid var(--ink); background:var(--paper-3); padding:1rem 1.2rem; margin:.8rem 0;}
+.saved-list li{margin:.3rem 0;}
+
+/* ---------- attention ranking ---------- */
+.attn-row{display:flex; flex-wrap:wrap; gap:.5rem 1.2rem; border-bottom:1px solid var(--rule); padding:.7rem 0; align-items:baseline;}
+.attn-rank{font-family:'IBM Plex Mono',monospace; font-size:1.3rem; font-weight:600; flex:none; width:2rem;}
+.attn-what{flex:1 1 260px;}
+.attn-cost{text-align:right; flex:0 1 auto; min-width:11em;}
+
+/* ---------- notices ---------- */
+.decoded{border:1px solid var(--rule-2); background:var(--paper-3); padding:.8rem 1rem; margin:.5rem 0;}
+
+/* ---------- proto controls ---------- */
+.proto{border-top:1px solid var(--rule-2); background:var(--paper-2); font-size:.8rem; padding:.45rem 0;}
+.proto .inner{display:flex; flex-wrap:wrap; gap:.4rem 1.2rem; align-items:center;}
+.proto label{display:inline-flex; gap:.4em; align-items:center; min-height:32px;}
+.proto input[type="checkbox"]{width:1.1rem;height:1.1rem;accent-color:var(--ink);}
+
+/* ---------- footer ---------- */
+footer{border-top:3px double var(--ink); background:var(--paper); padding:1.2rem 0 2rem; font-size:.85rem; color:var(--ink-2);}
+footer ul{padding-left:1.1rem;}
+footer details{margin:.6rem 0;}
+footer summary{cursor:pointer; min-height:44px; display:flex; align-items:center;}
+
+/* ---------- misc ---------- */
+.uncertain-wrap{max-width:640px; border:2px dashed var(--ink-2); background:var(--paper-3); padding:1.2rem 1.4rem;}
+.count{font-family:'IBM Plex Mono',monospace;}
+.hilite{outline:3px solid var(--focus); outline-offset:2px; background:var(--paper-2);}
+.ais-sentences li{margin:.5rem 0;}
+.shelf{display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:14px;}
+.shelf-doc{border:1px solid var(--rule-2); background:var(--paper-3); padding:.8rem 1rem;}
+.shelf-doc h3{margin:.1rem 0 .4rem; font-size:1rem;}
+.shelf-doc .who{font-size:.85rem; margin:.3rem 0;}
+html[data-grammar="rail"] .shelf{display:block;}
+html[data-grammar="rail"] .shelf-doc{border:none; border-bottom:1px solid var(--rule); background:transparent; padding:.5rem 0;}
+.redact-out{white-space:pre-wrap; font-family:'IBM Plex Mono',monospace; font-size:.78rem; border:1px dashed var(--rule-2); padding:.6rem; background:var(--paper); overflow-x:auto;}
+
+@media (max-width:480px){
+  .folio-head h1{font-size:1.2rem;}
+  .brand{font-size:1.3rem;}
+  .pos-line{margin-left:0; text-align:left;}
+}
+
+/* ---------- print ---------- */
+@media print{
+  header.masthead, nav.primary, footer, .proto, .provenance, .legend-line,
+  .alert-verify, .no-print, .rosetta-panel, .dialog-scrim, .skip{display:none !important;}
+  body{background:#fff; color:#000;}
+  main{padding:0;}
+  .folio{border-left:none; padding-left:0;}
+  .receipt{border:1.5px solid #000; max-width:100%;}
+  a{color:#000; text-decoration:none;}
+  .sample, data.sample{border-bottom:1px dotted #555;}
+  .receipt--thermal{max-width:58mm; border:none;}
+}
+</style>
+</head>
+<body>
+<div class="provenance" role="note"><div class="wrap">Independent UX prototype. Not affiliated with, endorsed by, or connected to any government body. No data is submitted to any official system.</div></div>
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="mast-top">
+      <p class="brand">HISAAB <span class="hi" lang="hi">· हिसाब</span></p>
+      <p class="tagline" data-str="tagline">Your tax year — what is done, what is pending, what inaction costs.</p>
+      <p class="pos-line">Refund determined, AY <span lang="en">2025-26</span>:
+        <data class="sample num amt-back" data-sample="true" value="32450">₹32,450 due back</data><span class="sample-tag">sample</span><br>
+        <a href="#/refund">held — see why</a>
+      </p>
+    </div>
+    <div class="mast-tools">
+      <form class="findbox" id="find-form" role="search">
+        <label class="visually-hidden" for="find-input">Find a task — type in English or Hindi, any script</label>
+        <input type="text" id="find-input" name="q" placeholder="Find: “refund kab aayega”, “which form”, “80C”…" autocomplete="off">
+        <button class="btn" type="submit">Find</button>
+      </form>
+      <button class="btn" type="button" id="fit-open" data-action="openFit" aria-haspopup="dialog">Fit <span lang="hi">अनुरूप</span></button>
+      <button class="btn" type="button" id="rosetta-open" data-action="openRosetta" aria-expanded="false" aria-controls="rosetta-panel">Rosetta: old ⇄ new Act</button>
+    </div>
+    <div class="find-results" id="find-results" aria-live="polite"></div>
+  </div>
+  <nav class="primary" aria-label="Primary">
+    <div class="wrap">
+      <ul>
+        <li><a href="#/">Tax Home</a></li>
+        <li><a href="#/attention">Attention</a></li>
+        <li><a href="#/year/2025-26">Year</a></li>
+        <li><a href="#/documents">Documents</a></li>
+        <li><a href="#/ais">AIS</a></li>
+        <li><a href="#/refund">Refund</a></li>
+        <li><a href="#/notices">Notices</a></li>
+        <li><a href="#/rosetta">Rosetta</a></li>
+        <li><a href="#/filing/which">File</a></li>
+        <li><a href="#/pro">Pro</a></li>
+        <li><a href="#/judge">Judge</a></li>
+      </ul>
+    </div>
+  </nav>
+  <div class="legend-line"><div class="wrap">All figures shown are sample data <span class="sample-tag">sample</span> — dotted-underlined throughout. Nothing here is a real tax position.</div></div>
+</header>
+
+<div class="alert-verify" id="verify-alert" role="status" hidden>
+  <div class="wrap inner">
+    <span class="mark" aria-hidden="true"><svg width="18" height="16" viewBox="0 0 18 16"><path d="M9 1 L17 15 H1 Z" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="8.2" y="6" width="1.6" height="4.5" fill="currentColor"/><rect x="8.2" y="11.5" width="1.6" height="1.6" fill="currentColor"/></svg></span>
+    <strong data-str="verifyMsg">Filed. NOT yet verified.</strong>
+    <span id="verify-days"></span>
+    <a href="#/verify" class="btn btn-primary" data-str-cta="verifyCta">Verify now</a>
+  </div>
+</div>
+
+<div id="live-region" class="visually-hidden" aria-live="polite"></div>
+
+<main id="main">
+<div class="wrap folio">
+  <div class="folio-head">
+    <h1 id="view-h1" tabindex="-1" data-str="homeTitle">Tax Home — five questions, answered</h1>
+    <span class="folio-no">Folio 01 · Tax Year 2025-26</span>
+  </div>
+  <p class="crumb">Today: 22/08/2026 (IST) · Signed in as <span class="sample">A. Sharma</span> · PAN <span class="mono sample">ABXPS••34F</span><span class="sample-tag">sample</span></p>
+
+  <div class="tblwrap">
+  <table class="ledger" data-sample="true">
+    <caption>Running position, Tax Year 2025-26 <em>(the year previously labelled Assessment Year 2026-27 — see <a href="#/rosetta">Rosetta</a>)</em>. Two computations shown because two rule-sets exist; HISAAB never chooses for you.</caption>
+    <thead><tr><th scope="col">Entry</th><th scope="col" class="num">Amount (₹)</th><th scope="col" class="num">Running balance (₹)</th></tr></thead>
+    <tbody>
+      <tr><td>Tax already with the government — employer TDS <span class="chip chip-data"><svg width="8" height="8" aria-hidden="true"><rect width="8" height="8" fill="currentColor"/></svg>From your data</span></td><td class="num"><data class="sample" value="146000">1,46,000</data></td><td class="num"><data class="sample" value="146000">1,46,000</data></td></tr>
+      <tr><td>Tax already with the government — bank TDS on interest</td><td class="num"><data class="sample" value="3625">3,625</data></td><td class="num"><data class="sample" value="149625">1,49,625</data></td></tr>
+      <tr><td>Computed liability if the <strong>new regime</strong> applies <a href="#/year/2025-26">how this was calculated →</a></td><td class="num"><data class="sample" value="123496">1,23,496</data></td><td class="num amt-back"><data class="sample" value="26129">+26,129 due back</data></td></tr>
+      <tr><td>Computed liability if the <strong>old regime</strong> applies <a href="#/year/2025-26">how this was calculated →</a></td><td class="num"><data class="sample" value="189924">1,89,924</data></td><td class="num amt-owed"><data class="sample" value="-40299">−40,299 owed</data></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="help-aside" data-str="regimeNote">The two bottom lines differ because the old rule-set counts your savings-linked deductions and the new one uses lower slab rates instead. Neither line is advice — open the year page to see every input of each calculation.</p>
+
+  <div class="qgrid" id="qgrid">
+    <section class="qblock" aria-labelledby="q1h">
+      <h2 id="q1h"><span class="st st-attn" aria-hidden="true"></span><span data-str="q1">What needs my attention?</span></h2>
+      <ul data-sample="true">
+        <li>File the TY 2025-26 return — due <data class="sample" value="2026-09-15">15/09/2026</data>. Miss it: late fee <data class="sample amt-owed" value="5000">₹5,000</data> + interest ≈ <data class="sample amt-owed" value="1120">₹1,120</data>/month. <a href="#/filing/which">Start →</a></li>
+        <li>Reply to notice <span class="mono">N-2025-141</span> by <data class="sample" value="2026-09-05">05/09/2026</data>. Silence lets a demand of <data class="sample amt-owed" value="12300">₹12,300</data> stand. <a href="#/notices/N-2025-141">Read it decoded →</a></li>
+        <li>Advance-tax instalment for TY 2026-27 on <data class="sample" value="2026-09-15">15/09/2026</data> ≈ <data class="sample" value="18600">₹18,600</data>; delay costs ≈ <data class="sample amt-owed" value="186">₹186</data>/month. <a href="#/attention">See ranking →</a></li>
+      </ul>
+      <p><a href="#/attention">All items, ranked by rupee consequence →</a></p>
+    </section>
+
+    <section class="qblock" aria-labelledby="q2h">
+      <h2 id="q2h"><span class="st st-done" aria-hidden="true"></span><span data-str="q2">What is already done?</span></h2>
+      <ul data-sample="true">
+        <li>AY 2025-26 return: filed <data class="sample" value="2025-07-21">21/07/2025</data>, verified, processed. <a href="#/year/2024-25">That year’s page →</a></li>
+        <li>Employer deposited Q1 TDS for TY 2025-26 — visible in 26AS.</li>
+        <li>Form 16 received <data class="sample" value="2026-06-12">12/06/2026</data> — on your <a href="#/documents">Document Shelf</a>.</li>
+      </ul>
+    </section>
+
+    <section class="qblock" aria-labelledby="q3h">
+      <h2 id="q3h"><span class="st st-other" aria-hidden="true"></span><span data-str="q3">What is pending on someone else?</span></h2>
+      <ul data-sample="true">
+        <li>Bank interest certificate for TY 2025-26 — pending with <span class="sample">your bank</span>. <a href="#/documents">Who to ask →</a></li>
+        <li>Refund of <data class="sample amt-back" value="32450">₹32,450 due back</data> (AY 2025-26) — waiting on bank account re-validation. <a href="#/refund">Diagnosis →</a></li>
+        <li>Nothing is pending on your employer right now.</li>
+      </ul>
+    </section>
+
+    <section class="qblock" aria-labelledby="q4h">
+      <h2 id="q4h"><span class="st st-changed" aria-hidden="true"></span><span data-str="q4">What changed since I last looked?</span></h2>
+      <ul data-sample="true">
+        <li><data class="sample" value="2026-08-12">12/08/2026</data> — AIS gained 2 entries; one does not match what you would expect. <a href="#/ais">Three-sentence summary →</a></li>
+        <li><data class="sample" value="2026-08-08">08/08/2026</data> — refund stage moved to “determined — held”. <a href="#/refund">See stage →</a></li>
+        <li><data class="sample" value="2026-08-01">01/08/2026</data> — 3 Rosetta mappings updated in this prototype’s ledger.</li>
+      </ul>
+    </section>
+
+    <section class="qblock" aria-labelledby="q5h">
+      <h2 id="q5h"><span class="st st-open" aria-hidden="true"></span><span data-str="q5">Which deadline actually costs me money?</span></h2>
+      <div class="tblwrap">
+      <table class="ledger" data-sample="true">
+        <thead><tr><th scope="col">Deadline</th><th scope="col">Date</th><th scope="col" class="num">Cost of missing it</th></tr></thead>
+        <tbody>
+          <tr><td>TY 2025-26 return</td><td><data class="sample" value="2026-09-15">15/09/2026</data></td><td class="num amt-owed"><data class="sample" value="5000">₹5,000 + interest</data></td></tr>
+          <tr><td>Notice N-2025-141 reply</td><td><data class="sample" value="2026-09-05">05/09/2026</data></td><td class="num amt-owed"><data class="sample" value="12300">₹12,300 stands</data></td></tr>
+          <tr><td>Advance tax (TY 2026-27)</td><td><data class="sample" value="2026-09-15">15/09/2026</data></td><td class="num amt-owed"><data class="sample" value="186">≈₹186/month</data></td></tr>
+          <tr><td>E-verification window</td><td>30 days from filing</td><td class="num">return treated as never filed</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="help-aside">A deadline with no rupee figure attached is listed on <a href="#/attention">Attention</a> below the ones that cost money — never above them.</p>
+    </section>
+  </div>
+
+  <div class="path-controls">
+    <button class="btn" type="button" data-action="pathPrev">Back</button>
+    <button class="btn btn-primary" type="button" data-action="pathNext">Next question</button>
+    <span class="path-progress" id="path-progress">Question 1 of 5</span>
+  </div>
+</div>
+</main>
+
+<aside class="rosetta-panel" id="rosetta-panel" aria-label="Rosetta — old Act to new Act translator" hidden>
+  <button class="btn btn-quiet" type="button" data-action="closeRosetta">Close panel (Esc)</button>
+  <h2>Rosetta <span lang="hi">· दो भाषाएँ, एक कानून</span></h2>
+  <p style="font-size:.85rem">India is running two legal vocabularies for income tax: the <strong>Income-tax Act, 1961</strong> (older years) and the <strong>Income-tax Act, 2025</strong> (in force from 01/04/2026<span class="sample-tag">sample</span>). Type either vocabulary; both columns are searched.</p>
+  <label class="visually-hidden" for="rosetta-panel-q">Search mappings in either direction</label>
+  <input type="text" id="rosetta-panel-q" class="rosetta-search" placeholder="Try “80C”, “assessment year”, “ITR-U”…" autocomplete="off">
+  <div id="rosetta-panel-results"></div>
+  <p><a href="#/rosetta" data-action="closeRosettaFollow">Open the full Rosetta ledger →</a></p>
+  <p class="rulecite">Every row cites its evidence-ledger ID. In this prototype every row is ASSUMED tier — verify against the official mapping before relying on it.</p>
+</aside>
+
+<div class="dialog-scrim" id="fit-dialog" role="dialog" aria-modal="true" aria-labelledby="fit-title" hidden>
+  <div class="dialog-card">
+    <h2 id="fit-title">Fit <span lang="hi">· अनुरूप</span></h2>
+    <p style="font-size:.85rem; margin-top:0">Shapes every screen. Saved on this device only (key <span class="mono">nagrik.v1</span>) — the other nine SETU-10 prototypes read the same preference.</p>
+    <div class="fit-row">
+      <span class="fit-label" id="fit-l-grammar">Layout</span>
+      <div class="seg" role="group" aria-labelledby="fit-l-grammar">
+        <button type="button" data-action="setGrammar" data-value="rail" aria-pressed="false">Rail — dense</button>
+        <button type="button" data-action="setGrammar" data-value="card" aria-pressed="true">Card</button>
+        <button type="button" data-action="setGrammar" data-value="path" aria-pressed="false">Path — one step at a time</button>
+      </div>
+    </div>
+    <div class="fit-row">
+      <label class="fit-label" for="fit-scale">Text size</label>
+      <input type="range" id="fit-scale" min="0.85" max="1.6" step="0.05" value="1">
+      <output for="fit-scale" id="fit-scale-out" class="mono">1.00×</output>
+    </div>
+    <div class="fit-row">
+      <span class="fit-label" id="fit-l-contrast">Contrast</span>
+      <div class="seg" role="group" aria-labelledby="fit-l-contrast">
+        <button type="button" data-action="setContrast" data-value="normal" aria-pressed="true">Normal</button>
+        <button type="button" data-action="setContrast" data-value="high" aria-pressed="false">High</button>
+      </div>
+    </div>
+    <div class="fit-row">
+      <span class="fit-label" id="fit-l-register">Language register</span>
+      <div class="seg" role="group" aria-labelledby="fit-l-register">
+        <button type="button" data-action="setRegister" data-value="saral" aria-pressed="false">Saral <span lang="hi">सरल</span></button>
+        <button type="button" data-action="setRegister" data-value="standard" aria-pressed="true">Standard</button>
+        <button type="button" data-action="setRegister" data-value="adhikarik" aria-pressed="false">Adhikarik <span lang="hi">आधिकारिक</span></button>
+      </div>
+    </div>
+    <div class="fit-row">
+      <span class="fit-label" id="fit-l-motion">Motion</span>
+      <div class="seg" role="group" aria-labelledby="fit-l-motion">
+        <button type="button" data-action="setMotion" data-value="full" aria-pressed="true">Full</button>
+        <button type="button" data-action="setMotion" data-value="reduced" aria-pressed="false">Reduced</button>
+      </div>
+    </div>
+    <details style="margin:.7rem 0">
+      <summary>Export / import this profile</summary>
+      <p style="font-size:.83rem">Copy this JSON into any sibling SETU-10 prototype’s Fit dialog to carry your preferences across.</p>
+      <textarea id="fit-json" rows="4" aria-label="Nagrik profile JSON"></textarea>
+      <p>
+        <button class="btn btn-quiet" type="button" data-action="exportProfile">Copy JSON</button>
+        <button class="btn btn-quiet" type="button" data-action="importProfile">Apply pasted JSON</button>
+        <span id="fit-json-msg" role="status" style="font-size:.8rem"></span>
+      </p>
+    </details>
+    <p><button class="btn btn-primary" type="button" data-action="closeFit">Done</button></p>
+  </div>
+</div>
+
+<div class="proto no-print">
+  <div class="wrap inner">
+    <span class="colhead">Prototype controls</span>
+    <label><input type="checkbox" id="proto-netfail" data-action="toggleNetFail"> Simulate network failure on submit</label>
+    <label><input type="checkbox" id="proto-agents" data-action="toggleAgents"> Turn agent verbs off (manual paths remain)</label>
+    <button class="btn btn-quiet" type="button" data-action="resetDemo">Reset demo state</button>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p><strong>HISAAB · <span lang="hi">हिसाब</span></strong> — one of ten SETU-10 reimaginings. <a href="../index.html">Back to the SETU-10 hub</a></p>
+    <p>Independent UX prototype. Not affiliated with, endorsed by, or connected to any government body. No data is submitted to any official system.</p>
+    <p>All figures are sample data.</p>
+    <details>
+      <summary>What this prototype fakes</summary>
+      <ul>
+        <li>Every person, PAN, amount, date, deadline, notice, AIS entry and refund stage is invented sample data, marked with the dotted-underline treatment.</li>
+        <li>The Rosetta mapping table is ASSUMED-tier: rows were written without fetching official sources in this build and must be verified against the Income-tax Act, 2025 and the department’s own mapping utilities before any real-world reliance.</li>
+        <li>Tax slabs, late fees, interest rates, verification windows and helpline numbers are illustrative, not current law.</li>
+        <li>“Submit”, “verify”, “pay” and “respond” buttons write only to this browser’s localStorage (<span class="mono">hisaab.demo.v1</span>); nothing leaves the device.</li>
+        <li>Agent verbs (Explain, Read my Form 16, the deadline radar, Find) are deterministic canned analyses of the sample data, not a live model.</li>
+        <li>The QR block on the receipt is a decorative placeholder and does not scan.</li>
+      </ul>
+    </details>
+    <p>Fingerprint: money renders in a ledger idiom — ruled lines, tabular figures, a right-aligned running balance, and a madder margin rule down every folio. <a href="docs/fingerprint.md">Why (fingerprint.md)</a> · <a href="research/evidence.md">Evidence ledger</a> · <a href="docs/demo-script.md">90-second demo script</a></p>
+  </div>
+</footer>
+
+<noscript>
+<div class="wrap" style="padding:1rem 16px">
+  <p><strong>JavaScript is off.</strong> The Tax Home above stays readable, but navigation, the Rosetta search, the Fit dialog and the filing demo need JavaScript. Nothing on this page ever submits data anywhere, with or without JavaScript.</p>
+</div>
+</noscript>
+<script>
+'use strict';
+/* ================================================================
+   HISAAB — vanilla JS. Hash routing, register i18n, ledger data.
+   Everything below is sample data; nothing leaves this browser.
+   ================================================================ */
+const $  = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const fmtIN = new Intl.NumberFormat('en-IN');
+const fmt = n => fmtIN.format(Math.round(n));
+const S  = (val, txt) => '<data class="sample" data-sample="true" value="' + val + '">' + txt + '</data>';
+const SR = n => S(n, '₹' + fmt(n));
+const SD = (count, unit) => S(count + ' ' + unit, count + ' ' + unit); // sample duration
+const DEMO_TODAY = new Date('2026-08-22T10:00:00+05:30'); // frozen demo clock (sample)
+const DAY = 86400000;
+const daysUntil = iso => Math.ceil((new Date(iso + 'T23:59:59+05:30') - DEMO_TODAY) / DAY);
+
+function loadLS(key, fallback){
+  try{ const raw = localStorage.getItem(key); if(!raw) return fallback;
+    const v = JSON.parse(raw); return (v && typeof v === 'object') ? Object.assign({}, fallback, v) : fallback;
+  }catch(e){ return fallback; }
+}
+function saveLS(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){/* storage unavailable — demo continues in memory */} }
+
+/* ---------- nagrik profile (shared key across all ten products) ---------- */
+const PROFILE_DEFAULTS = {
+  v:1, grammar:'card', register:'standard', lang:'en', script:'both',
+  textScale:1, contrast:'normal', motion:'full'
+};
+if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) PROFILE_DEFAULTS.motion = 'reduced';
+if (window.matchMedia && matchMedia('(prefers-contrast: more)').matches) PROFILE_DEFAULTS.contrast = 'high';
+let profile = loadLS('nagrik.v1', PROFILE_DEFAULTS);
+function saveProfile(){ profile.issued = new Date().toISOString(); saveLS('nagrik.v1', profile); }
+
+/* ---------- demo state (sample; this browser only) ---------- */
+const DEMO_DEFAULTS = {
+  filed:false, verified:false, ref:null, filedAt:null, chain:[],
+  draft:{ year:'2025-26', salary:1420000, interest:48730, s80c:150000, s80d:25000 },
+  aisAcknowledged:[]
+};
+let demo = loadLS('hisaab.demo.v1', DEMO_DEFAULTS);
+if (!demo.draft) demo.draft = Object.assign({}, DEMO_DEFAULTS.draft);
+let netFail = false;      // prototype control, never persisted
+let agentsOff = false;    // prototype control, never persisted
+function saveDemo(){ saveLS('hisaab.demo.v1', demo); }
+
+/* ---------- proof-of-attempt hash chain (local, illustrative) ---------- */
+function fnv(str){
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return ('0000000' + h.toString(16)).slice(-8);
+}
+function chainAdd(ev){
+  const prev = demo.chain.length ? demo.chain[demo.chain.length - 1].h : '00000000';
+  const t = new Date().toISOString();
+  demo.chain.push({ t: t, ev: ev, h: fnv(prev + '|' + ev + '|' + t) });
+  saveDemo();
+}
+function makeRef(){
+  const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  let out = [];
+  try{
+    const b = new Uint8Array(8); crypto.getRandomValues(b);
+    for (let i = 0; i < 8; i++) out.push(A[b[i] % A.length]);
+  }catch(e){ for (let i = 0; i < 8; i++) out.push(A[Math.floor(Math.random() * A.length)]); }
+  return 'HSB-' + out.slice(0,4).join('') + '-' + out.slice(4).join('') + '-26';
+}
+
+/* ---------- register strings (bhasha protocol) ---------- */
+const STRINGS = {
+  tagline:{
+    saral:'Your tax year in plain words — and what waiting costs you.',
+    standard:'Your tax year — what is done, what is pending, what inaction costs.',
+    adhikarik:'Position, liabilities and compliance calendar under the 1961 and 2025 Acts.'
+  },
+  homeTitle:{
+    saral:'Your tax page — five simple questions',
+    standard:'Tax Home — five questions, answered',
+    adhikarik:'Tax Home — position summary, TY 2025-26 (erstwhile AY 2026-27)'
+  },
+  q1:{ saral:'What do I need to do now?', standard:'What needs my attention?', adhikarik:'Pending compliances' },
+  q2:{ saral:'What is finished?', standard:'What is already done?', adhikarik:'Completed filings and credits' },
+  q3:{ saral:'Who am I waiting on?', standard:'What is pending on someone else?', adhikarik:'Third-party dependencies (deductor / bank / CPC)' },
+  q4:{ saral:'What is new since last time?', standard:'What changed since I last looked?', adhikarik:'Updates since previous session' },
+  q5:{ saral:'Which date will cost me money?', standard:'Which deadline actually costs me money?', adhikarik:'Deadlines with pecuniary consequence' },
+  regimeNote:{
+    saral:'The two bottom lines are different because the old rules count your savings (like PPF and LIC <span lang="hi">(बचत)</span>) and the new rules use lower tax rates instead. We show both. We never pick for you.',
+    standard:'The two bottom lines differ because the old rule-set counts your savings-linked deductions and the new one applies lower slab rates instead. Neither line is advice — open the year page to see every input of each calculation.',
+    adhikarik:'Divergence arises from Chapter VI-A deductions (1961 Act) as against the restructured slab schedule (2025 Act). Both computations render with full inputs; no recommendation is expressed or implied.'
+  },
+  verifyMsg:{
+    saral:'Your return is sent but NOT confirmed. It does not count until you verify it.',
+    standard:'Filed. NOT yet verified. An unverified return is treated as never filed.',
+    adhikarik:'Return filed; verification pending. On expiry of the verification window the return is treated as invalid (sample rule).'
+  },
+  verifyCta:{ saral:'Confirm it now', standard:'Verify now', adhikarik:'e-Verify' }
+};
+
+/* ---------- Rosetta ledger: 1961 Act ⇄ 2025 Act ----------
+   EVERY row is ASSUMED tier in this build (see research/evidence.md)
+   and renders with the sample treatment + its ledger ID.            */
+const ROSETTA = [
+  { old:'Previous Year + Assessment Year', neu:'Tax Year', kind:'term',
+    note:'The 2025 Act collapses the two-year vocabulary into one: the year you earn the income is the year the return is named after.', ev:'E-02' },
+  { old:'Assessment Year 2026-27', neu:'Tax Year 2025-26', kind:'term',
+    note:'The same twelve months of income (04/2025–03/2026) under two names. The old label ran one year ahead of the earning year.', ev:'E-03' },
+  { old:'Assessment Year 2025-26', neu:'still filed and processed under the 1961 Act', kind:'term',
+    note:'Years before the switchover keep the old vocabulary end-to-end. Do not relabel them.', ev:'E-03' },
+  { old:'Section 80C — PPF, LIC, ELSS deduction', neu:'Section 123, Income-tax Act 2025', kind:'section',
+    note:'Savings-linked deduction basket. Mapping widely reported; verify the clause before citing.', ev:'E-04' },
+  { old:'Section 87A — rebate for lower incomes', neu:'Section 156 (2025 Act)', kind:'section',
+    note:'The rebate that can bring small tax bills to nil.', ev:'E-05' },
+  { old:'Standard deduction — s.16(ia)', neu:'Section 19 (Table) (2025 Act)', kind:'section',
+    note:'Flat deduction from salary income; amounts differ by regime in this sample.', ev:'E-06' },
+  { old:'Return of income — s.139(1)', neu:'Section 263 (2025 Act)', kind:'section',
+    note:'The duty to file. New number, same duty.', ev:'E-07' },
+  { old:'Intimation — s.143(1)', neu:'Section 270 (2025 Act)', kind:'section',
+    note:'The computer-matched first response to your return — an intimation, not an accusation.', ev:'E-08' },
+  { old:'Scrutiny notice — s.143(2)', neu:'Section 270(8) (2025 Act) — illustrative', kind:'section',
+    note:'Selection for detailed examination. Mapping illustrative in this prototype.', ev:'E-09' },
+  { old:'Updated return — s.139(8A), Form ITR-U', neu:'Section 263(6) (2025 Act) — illustrative', kind:'form',
+    note:'The pay-extra-and-correct route after deadlines pass.', ev:'E-10' },
+  { old:'Interest for delay — ss.234A / 234B / 234C', neu:'Sections 423–425 (2025 Act) — illustrative', kind:'section',
+    note:'Interest for late filing, shortfall, and deferment of advance tax.', ev:'E-11' },
+  { old:'TDS on salary — s.192', neu:'Section 392 read with the TDS tables (2025 Act) — illustrative', kind:'section',
+    note:'The 2025 Act consolidates most TDS rules into tables.', ev:'E-12' },
+  { old:'Advance tax — ss.207–211', neu:'Sections 404–409 (2025 Act) — illustrative', kind:'section',
+    note:'Quarterly instalments when tax due exceeds the threshold.', ev:'E-13' },
+  { old:'Exempt incomes — s.10', neu:'Schedules II–VII (2025 Act) — illustrative', kind:'section',
+    note:'Exemptions move from one long section into schedules.', ev:'E-14' },
+  { old:'ITR-1 (Sahaj) — 1961-Act forms tab', neu:'Renumbered return form — 2025-Act forms tab', kind:'form',
+    note:'The portal carries separate form tabs per Act. Pick the tab that matches the year you are filing for, not the year on the calendar.', ev:'E-15' },
+  { old:'Form 16 — TDS certificate for salary', neu:'Name retained; issued under the 2025-Act tables from TY 2026-27', kind:'form',
+    note:'Your employer’s certificate of tax already deducted.', ev:'E-16' },
+  { old:'Form 26AS + AIS', neu:'Both continue under the new regime', kind:'form',
+    note:'26AS: tax credited against your PAN. AIS: transactions reported about you.', ev:'E-17' },
+  { old:'Due date, non-audit — 31 July (s.139(1))', neu:'Same rhythm under s.263 (2025 Act); TY 2025-26 shown extended to 15/09/2026 in this sample', kind:'deadline',
+    note:'Deadlines follow the year being filed, not the Act you read last.', ev:'E-18' },
+  { old:'Notice of demand — s.156', neu:'Demand notice under the 2025 Act — number unverified', kind:'section',
+    note:'“The department says you owe” — always carries payment and disagreement routes.', ev:'E-19' },
+  { old:'e-Verification window — 30 days from filing', neu:'Window retained (sample)', kind:'deadline',
+    note:'A filed, unverified return is treated as never filed once the window lapses.', ev:'E-20' },
+  { old:'New regime default — s.115BAC', neu:'Default slab structure of the 2025 Act; opt-out preserved for eligible taxpayers (illustrative)', kind:'section',
+    note:'Regime choice survives the new Act in this sample. HISAAB shows both computations and never recommends.', ev:'E-21' }
+];
+
+/* ---------- Rasta alias table (router verb — never answers, only routes) ---------- */
+const ALIASES = [
+  { q:['refund','refund kab aayega','रिफंड','paisa kab aayega','vapsi','money back'], to:'#/refund', label:'Refund tracker and diagnosis' },
+  { q:['which itr','which form','kaunsa form','कौन सा फॉर्म','itr for freelancer','which return','form for salary'], to:'#/filing/which', label:'Which return applies to me' },
+  { q:['notice','143','नोटिस','intimation','demand','letter from department'], to:'#/notices', label:'Notices, decoded' },
+  { q:['ais','mismatch','annual information statement','interest reported','duplicate entry'], to:'#/ais', label:'AIS in three sentences' },
+  { q:['80c','80 c','80d','tax year','assessment year','section',' धारा','translate','rosetta','old act','new act','2025 act'], to:'#/rosetta', label:'Rosetta: old ⇄ new Act' },
+  { q:['advance tax','instalment','byaj','deadline','due date','penalty','late fee'], to:'#/attention', label:'Attention — ranked by rupee consequence' },
+  { q:['verify','e-verify','everify','otp','confirm return'], to:'#/verify', label:'Verify a filed return' },
+  { q:['form 16','document','papers','kagaz','कागज़','26as','proof'], to:'#/documents', label:'Document Shelf' },
+  { q:['file','filing','return bharna','file karna','start return','bharna'], to:'#/filing/which', label:'Guided filing' },
+  { q:['client','pro','bulk','professional','ninety'], to:'#/pro', label:'Professional workspace' },
+  { q:['receipt','proof','रसीद','reference'], to:'#/receipt/preview', label:'Receipt (Pramaan) preview' }
+];
+
+/* ---------- AIS sample rows ---------- */
+const AIS_ROWS = [
+  { id:'A1', src:'Employer — Vistara Textiles Ltd', type:'Salary (TDS u/s 192)', amt:1420000, flag:null,      note:'Matches your Form 16.' },
+  { id:'A2', src:'Dhanvridhi Co-op Bank',           type:'Interest — fixed deposit (SFT-016)', amt:36250, flag:'mismatch',  note:'Your own ledger (last year’s certificate + FD register) suggests ≈ ' + SR(31200) + '. The bank reported ' + SR(36250) + ' — a gap of ' + SR(5050) + '.' },
+  { id:'A3', src:'Dhanvridhi Co-op Bank',           type:'Interest — savings (SFT-016)', amt:12480, flag:null,      note:'' },
+  { id:'A4', src:'Dhanvridhi Co-op Bank',           type:'Interest — savings (SFT-016)', amt:12480, flag:'duplicate', note:'Same amount, same account, reported twice. One of the pair is likely a duplicate feed.' },
+  { id:'A5', src:'MF Registrar (RTA)',              type:'Mutual fund purchase (SFT-010)', amt:120000, flag:null,    note:'A purchase is information about spending, not income. It does not add to tax by itself.' },
+  { id:'A6', src:'Sagarmala Small Finance Bank',    type:'Interest — savings (second bank)', amt:2140, flag:'new',   note:'Added 12/08/2026. A second bank reported interest you may not have included.' }
+];
+
+/* ---------- professional workspace sample rows ---------- */
+const CLIENTS = [
+  { name:'R. Iyer',        pan:'AB••••12K', year:'TY 2025-26', status:'Filed — unverified', pos:12480,  next:'2026-08-30', tag:'verify' },
+  { name:'S. Bano',        pan:'CH••••88Q', year:'TY 2025-26', status:'Draft — step 3',     pos:-8200,  next:'2026-09-15', tag:'file' },
+  { name:'K. Muthu',       pan:'DL••••41M', year:'TY 2025-26', status:'Not started',        pos:0,      next:'2026-09-15', tag:'file' },
+  { name:'D. Kaur',        pan:'FE••••07B', year:'TY 2025-26', status:'Filed & verified',   pos:21300,  next:'—',          tag:'' },
+  { name:'M. Deshpande',   pan:'GK••••55T', year:'AY 2025-26', status:'Notice — reply due', pos:-12300, next:'2026-09-05', tag:'notice' },
+  { name:'A. Rahman',      pan:'HN••••23C', year:'TY 2025-26', status:'Draft — step 1',     pos:0,      next:'2026-09-15', tag:'file' },
+  { name:'P. Borgohain',   pan:'JR••••66F', year:'AY 2025-26', status:'Refund held',        pos:9800,   next:'—',          tag:'refund' },
+  { name:'V. Nair',        pan:'KT••••90H', year:'TY 2025-26', status:'Filed & verified',   pos:-4100,  next:'—',          tag:'' },
+  { name:'T. Lhamo',       pan:'LM••••18D', year:'TY 2025-26', status:'Not started',        pos:0,      next:'2026-09-15', tag:'file' },
+  { name:'G. Reddy',       pan:'MP••••72J', year:'TY 2025-26', status:'Filed — unverified', pos:31250,  next:'2026-09-02', tag:'verify' },
+  { name:'N. Chatterjee',  pan:'NQ••••35S', year:'AY 2025-26', status:'Processed',          pos:15600,  next:'—',          tag:'' },
+  { name:'B. Solanki',     pan:'PS••••49E', year:'TY 2025-26', status:'Draft — step 4',     pos:-2350,  next:'2026-09-15', tag:'file' }
+];
+
+/* ---------- tax computation (SAMPLE slabs — evidence E-22, ASSUMED) ---------- */
+function slabTax(taxable, slabs){
+  let tax = 0, prev = 0, rows = [];
+  for (const [upto, rate] of slabs){
+    if (taxable <= prev) break;
+    const band = Math.min(taxable, upto) - prev;
+    const t = band * rate;
+    if (band > 0 && rate > 0) rows.push({ band: band, rate: rate, tax: Math.round(t) });
+    tax += t; prev = upto;
+  }
+  return { tax: Math.round(tax), rows: rows };
+}
+const SLABS_OLD = [[250000,0],[500000,0.05],[1000000,0.2],[Infinity,0.3]];
+const SLABS_NEW = [[300000,0],[700000,0.05],[1000000,0.1],[1200000,0.15],[1500000,0.2],[Infinity,0.3]];
+const TDS_TOTAL = 149625; // employer 1,46,000 + bank 3,625 (sample)
+function computeBoth(d){
+  const oldTaxable = Math.max(0, d.salary - 50000 - Math.min(d.s80c,150000) - Math.min(d.s80d,25000) + Math.max(d.interest - 10000, 0));
+  const newTaxable = Math.max(0, d.salary - 75000 + d.interest);
+  const o = slabTax(oldTaxable, SLABS_OLD);
+  const n = slabTax(newTaxable, SLABS_NEW);
+  const oldTotal = o.tax + Math.round(o.tax * 0.04);
+  const newTotal = n.tax + Math.round(n.tax * 0.04);
+  return {
+    oldTaxable: oldTaxable, newTaxable: newTaxable,
+    oldRows: o.rows, newRows: n.rows,
+    oldTax: o.tax, newTax: n.tax,
+    oldCess: Math.round(o.tax * 0.04), newCess: Math.round(n.tax * 0.04),
+    oldTotal: oldTotal, newTotal: newTotal,
+    oldPos: TDS_TOTAL - oldTotal, newPos: TDS_TOTAL - newTotal
+  };
+}
+
+/* ---------- provenance chips ---------- */
+function chip(kind){
+  if (kind === 'rule') return '<span class="chip chip-rule"><svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="3.4" fill="currentColor"/></svg>Official rule (sample)</span>';
+  if (kind === 'data') return '<span class="chip chip-data"><svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true"><rect width="8" height="8" fill="currentColor"/></svg>From your data (demo)</span>';
+  return '<span class="chip chip-draft"><svg width="9" height="8" viewBox="0 0 9 8" aria-hidden="true"><path d="M4.5 0 L9 8 H0 Z" fill="currentColor"/></svg>Draft — verify before use</span>';
+}
+function positionText(n){
+  if (n > 0)  return '<span class="amt-back">' + S(n, '+₹' + fmt(n) + ' due back') + '</span>';
+  if (n < 0)  return '<span class="amt-owed">' + S(n, '−₹' + fmt(-n) + ' owed') + '</span>';
+  return S(0, '₹' + fmt(0) + ' — settled');
+}
+
+/* ================================================================
+   PROFILE APPLICATION + REGISTER SWAP
+   ================================================================ */
+function applyProfile(keepScroll){
+  const y = window.scrollY;
+  const de = document.documentElement;
+  de.dataset.grammar  = profile.grammar;
+  de.dataset.contrast = profile.contrast;
+  de.dataset.motion   = profile.motion;
+  de.style.setProperty('--text-scale', profile.textScale);
+  applyRegister();
+  syncFitDialog();
+  syncPath();
+  if (keepScroll) window.scrollTo(0, y);
+}
+function applyRegister(){
+  $$('[data-str]').forEach(el => {
+    const s = STRINGS[el.dataset.str];
+    if (s) el.innerHTML = s[profile.register] || s.standard;
+  });
+  $$('[data-str-cta]').forEach(el => {
+    const s = STRINGS[el.dataset.strCta];
+    if (s) el.innerHTML = s[profile.register] || s.standard;
+  });
+  $$('[data-dyn]').forEach(el => {
+    const fn = DYN[el.dataset.dyn];
+    if (fn) el.innerHTML = fn(profile.register);
+  });
+}
+function announce(msg){ const r = $('#live-region'); if (r){ r.textContent = ''; setTimeout(() => { r.textContent = msg; }, 60); } }
+
+/* ---------- home path-grammar stepper ---------- */
+let pathIdx = 0;
+function syncPath(){
+  const blocks = $$('#qgrid .qblock');
+  if (!blocks.length) return;
+  if (pathIdx >= blocks.length) pathIdx = blocks.length - 1;
+  blocks.forEach((b, i) => b.classList.toggle('q-active', i === pathIdx));
+  const p = $('#path-progress');
+  if (p) p.textContent = 'Question ' + (pathIdx + 1) + ' of ' + blocks.length;
+}
+
+/* ---------- register-dependent dynamic blocks ---------- */
+const DYN = {
+  'notice-141': function(reg){
+    if (reg === 'saral') return 'The tax office computer compared your return with what banks and employers reported. It found a difference of ' + SR(17530) + ' in bank interest. They ask you to reply by ' + S('2026-09-05','05/09/2026') + '. If you stay silent, they will treat their number as correct and ask for ' + SR(12300) + ' more. Replying is free and can be done from here (in the real system, from the portal). <span lang="hi">चुप रहने से रकम पक्की हो जाती है — जवाब ज़रूर दें।</span>';
+    if (reg === 'adhikarik') return 'Communication of proposed adjustment u/s 143(1)(a), Income-tax Act, 1961 (2025-Act equivalent: s.270 — see <a href="#/rosetta">Rosetta</a>, row E-08), for AY 2025-26: variance of ' + SR(17530) + ' between interest income returned and information per AIS/SFT-016. Response window: 30 days from issue; here, by ' + S('2026-09-05','05/09/2026') + '. Absent a response, the adjustment is made and a demand of ' + SR(12300) + ' is raised (sample figures).';
+    return 'The department’s computer matched your return against reported information and proposes an adjustment (status: <em>Proposed adjustment u/s 143(1)(a)</em>). The gap is ' + SR(17530) + ' of bank interest. Reply by ' + S('2026-09-05','05/09/2026') + ' — agree, or disagree with reasons. No reply lets a demand of ' + SR(12300) + ' stand. This screen explains what this notice <em>type</em> generally means; it does not judge your case.';
+  },
+  'refund-line': function(reg){
+    if (reg === 'saral') return 'Your ' + SR(32450) + ' is approved but has not reached your bank. The usual reason at this stage: the bank account is not confirmed (“validated”) with the tax department. Check that first — it fixes most held refunds.';
+    if (reg === 'adhikarik') return 'Refund of ' + SR(32450) + ' determined (AY 2025-26) and pending disbursal; banker validation status: FAILED (sample). Refund issue requires a pre-validated bank account linked to PAN. Re-initiate validation and re-raise refund reissue request on failure.';
+    return 'Your return has been processed and a refund of ' + SR(32450) + ' has been determined. Determined does not mean credited — the money has not necessarily reached your bank. At this stage the most common blocker is a bank account that failed pre-validation.';
+  }
+};
+
+/* ================================================================
+   VIEWS
+   ================================================================ */
+let HOME_HTML = '';
+const FOLIOS = { home:'01', attention:'02', year:'03', documents:'04', ais:'05', refund:'06', notices:'07', rosetta:'08', filing:'09', pro:'10', receipt:'11', verify:'12', judge:'13', failure:'14' };
+function folioHead(title, folio, extra){
+  return '<div class="folio-head"><h1 id="view-h1" tabindex="-1">' + title + '</h1><span class="folio-no">Folio ' + folio + (extra ? ' · ' + extra : '') + '</span></div>';
+}
+function wrap(inner){ return '<div class="wrap folio">' + inner + '</div>'; }
+
+function viewAttention(){
+  const items = [
+    { rank:1, what:'File the TY 2025-26 return <em>(the year previously labelled AY 2026-27)</em>', by:'15/09/2026', days:daysUntil('2026-09-15'), cost:'₹' + fmt(5000) + ' late fee + ≈₹' + fmt(1120) + '/month interest', costVal:5000, link:'#/filing/which', linkText:'Start filing' },
+    { rank:2, what:'Reply to notice <span class="mono">N-2025-141</span> — proposed adjustment on bank interest', by:'05/09/2026', days:daysUntil('2026-09-05'), cost:'a demand of ₹' + fmt(12300) + ' stands if silent', costVal:12300, link:'#/notices/N-2025-141', linkText:'Read it decoded' },
+    { rank:3, what:'Advance-tax instalment, TY 2026-27 (the year running now)', by:'15/09/2026', days:daysUntil('2026-09-15'), cost:'≈₹' + fmt(186) + '/month interest on shortfall', costVal:186, link:'#/year/2026-27', linkText:'See the estimate' },
+    { rank:4, what:'Re-validate the refund bank account (AY 2025-26 refund is held on it)', by:'no statutory date', days:null, cost:'₹' + fmt(32450) + ' stays parked, unpaid', costVal:0, link:'#/refund', linkText:'Refund diagnosis' }
+  ];
+  let rows = items.map(it =>
+    '<div class="attn-row"><span class="attn-rank" aria-hidden="true">' + it.rank + '</span>' +
+    '<span class="attn-what">' + it.what + '<br><span class="colhead">by ' + S(it.by, it.by) + (it.days !== null ? ' · ' + it.days + ' days left' : '') + '</span></span>' +
+    '<span class="attn-cost num"><span class="amt-owed">' + S(it.costVal, it.cost) + '</span><br><a href="' + it.link + '">' + it.linkText + ' →</a></span></div>'
+  ).join('');
+  return wrap(
+    folioHead('Attention — ranked by rupee consequence', FOLIOS.attention) +
+    '<p>Ranked by what ignoring each item costs, in rupees, largest first. ' + chip('rule') + '</p>' + rows +
+    '<p class="help-aside">This radar is capped at five items and never manufactures urgency: if nothing costs money, this page says so and stays quiet. Deadlines without a rupee consequence sit below the ones with one.</p>' +
+    (agentsOff ? '<p class="fail-kind">Agent layer is OFF — this ranking is the manual view: same items, ordered by the same published rule, computed when the page loads.</p>' : '')
+  );
+}
+
+function viewYear(ty){
+  if (ty === '2024-25') return viewYearOld();
+  if (ty === '2026-27') return viewYearRunning();
+  const c = computeBoth(demo.draft);
+  function calcTable(rows, taxable, tax, cess, total, slabs, act){
+    let out = '<table class="ledger" data-sample="true"><caption>' + act + ' — every input shown. ' + chip('rule') + '</caption>' +
+      '<thead><tr><th scope="col">Step</th><th scope="col" class="num">Amount (₹)</th></tr></thead><tbody>' +
+      '<tr><td>Taxable income after this rule-set’s deductions</td><td class="num">' + S(taxable, fmt(taxable)) + '</td></tr>';
+    rows.forEach(r => { out += '<tr><td>Slab: ' + fmt(r.band) + ' × ' + (r.rate * 100) + '% <span class="rulecite">(sample slabs — E-22)</span></td><td class="num">' + S(r.tax, fmt(r.tax)) + '</td></tr>'; });
+    out += '<tr><td>Health &amp; education cess 4% <span class="rulecite">(sample — E-22)</span></td><td class="num">' + S(cess, fmt(cess)) + '</td></tr>' +
+      '<tr class="total"><td>Total liability</td><td class="num">' + S(total, fmt(total)) + '</td></tr></tbody></table>';
+    return out;
+  }
+  return wrap(
+    folioHead('Tax Year 2025-26 — the full picture', FOLIOS.year, 'TY 2025-26') +
+    '<p class="crumb">This is the year previously labelled <strong>Assessment Year 2026-27</strong> — the twelve months from 01/04/2025 to 31/03/2026. Both names appear because both Acts are alive. <a href="#/rosetta">Rosetta explains ⇄</a></p>' +
+    '<h2>Income entered so far ' + chip('data') + '</h2>' +
+    '<div class="tblwrap"><table class="ledger" data-sample="true">' +
+    '<thead><tr><th scope="col">Source</th><th scope="col" class="num">Amount (₹)</th><th scope="col" class="num">Running total (₹)</th></tr></thead><tbody>' +
+    '<tr><td>Salary — Vistara Textiles Ltd (Form 16)</td><td class="num">' + S(demo.draft.salary, fmt(demo.draft.salary)) + '</td><td class="num">' + S(demo.draft.salary, fmt(demo.draft.salary)) + '</td></tr>' +
+    '<tr><td>Bank interest (AIS rows A2–A4, A6)</td><td class="num">' + S(demo.draft.interest, fmt(demo.draft.interest)) + '</td><td class="num">' + S(demo.draft.salary + demo.draft.interest, fmt(demo.draft.salary + demo.draft.interest)) + '</td></tr>' +
+    '</tbody></table></div>' +
+    '<h2>The two computations, side by side</h2>' +
+    '<p data-str="regimeNote"></p>' +
+    '<div class="tblwrap"><table class="ledger" data-sample="true">' +
+    '<thead><tr><th scope="col">Line</th><th scope="col" class="num">New regime (₹)</th><th scope="col" class="num">Old regime (₹)</th></tr></thead><tbody>' +
+    '<tr><td>Taxable income</td><td class="num">' + S(c.newTaxable, fmt(c.newTaxable)) + '</td><td class="num">' + S(c.oldTaxable, fmt(c.oldTaxable)) + '</td></tr>' +
+    '<tr><td>Tax on slabs</td><td class="num">' + S(c.newTax, fmt(c.newTax)) + '</td><td class="num">' + S(c.oldTax, fmt(c.oldTax)) + '</td></tr>' +
+    '<tr><td>Cess</td><td class="num">' + S(c.newCess, fmt(c.newCess)) + '</td><td class="num">' + S(c.oldCess, fmt(c.oldCess)) + '</td></tr>' +
+    '<tr class="total"><td>Total liability</td><td class="num">' + S(c.newTotal, fmt(c.newTotal)) + '</td><td class="num">' + S(c.oldTotal, fmt(c.oldTotal)) + '</td></tr>' +
+    '<tr><td>Tax already paid (TDS)</td><td class="num">' + S(TDS_TOTAL, fmt(TDS_TOTAL)) + '</td><td class="num">' + S(TDS_TOTAL, fmt(TDS_TOTAL)) + '</td></tr>' +
+    '<tr class="total"><td>Your position</td><td class="num">' + positionText(c.newPos) + '</td><td class="num">' + positionText(c.oldPos) + '</td></tr>' +
+    '</tbody></table></div>' +
+    '<details class="calc"><summary>How the new-regime figure was calculated ' + chip('rule') + '</summary><div class="calc-body">' +
+    calcTable(c.newRows, c.newTaxable, c.newTax, c.newCess, c.newTotal, SLABS_NEW, 'Sample slab schedule in the style of the 2025 Act') +
+    '<p class="rulecite">Inputs: salary ' + SR(demo.draft.salary) + ' − standard deduction ' + SR(75000) + ' + interest ' + SR(demo.draft.interest) + '. Slabs are SAMPLE figures (ledger E-22) — not current law.</p></div></details>' +
+    '<details class="calc"><summary>How the old-regime figure was calculated ' + chip('rule') + '</summary><div class="calc-body">' +
+    calcTable(c.oldRows, c.oldTaxable, c.oldTax, c.oldCess, c.oldTotal, SLABS_OLD, 'Sample slab schedule in the style of the 1961 Act') +
+    '<p class="rulecite">Inputs: salary ' + SR(demo.draft.salary) + ' − standard deduction ' + SR(50000) + ' − 80C ' + SR(Math.min(demo.draft.s80c,150000)) + ' − 80D ' + SR(Math.min(demo.draft.s80d,25000)) + ' + interest above the ' + SR(10000) + ' savings-interest allowance. Sample figures (E-22).</p></div></details>' +
+    '<p>The difference of ' + S(Math.abs(c.oldTotal - c.newTotal), '₹' + fmt(Math.abs(c.oldTotal - c.newTotal))) + ' comes mainly from three deductions the old rule-set counts: 80C ' + SR(Math.min(demo.draft.s80c,150000)) + ', 80D ' + SR(Math.min(demo.draft.s80d,25000)) + ', and the savings-interest allowance ' + SR(10000) + ' — against the new rule-set’s lower slab rates and larger standard deduction. Which applies to you is a choice the law gives <em>you</em>; HISAAB does not make it.</p>' +
+    '<p><a class="btn" href="#/filing/which">File this year’s return</a> <a class="btn btn-quiet no-print" href="javascript:window.print()">Print this computation (A4)</a></p>' +
+    '<h2>Other years</h2><ul><li><a href="#/year/2024-25">FY 2024-25 · AY 2025-26 (1961 Act) — filed, refund in progress</a></li><li><a href="#/year/2026-27">Tax Year 2026-27 — running now; advance tax applies</a></li></ul>'
+  );
+}
+function viewYearOld(){
+  return wrap(
+    folioHead('AY 2025-26 (1961 Act) — closed year, open refund', FOLIOS.year, 'AY 2025-26') +
+    '<p class="crumb">This year keeps the old vocabulary end-to-end: income of FY 2024-25, filed as <strong>Assessment Year 2025-26</strong>. The 2025 Act does not relabel it. <a href="#/rosetta">Rosetta ⇄</a></p>' +
+    '<div class="tblwrap"><table class="ledger" data-sample="true">' +
+    '<thead><tr><th scope="col">Event</th><th scope="col">Date</th><th scope="col" class="num">Amount (₹)</th></tr></thead><tbody>' +
+    '<tr><td><span class="st st-done" aria-hidden="true"></span>Return filed (ITR-1, 1961-Act tab)</td><td>' + S('2025-07-21','21/07/2025') + '</td><td class="num">—</td></tr>' +
+    '<tr><td><span class="st st-done" aria-hidden="true"></span>e-Verified (Aadhaar OTP)</td><td>' + S('2025-07-21','21/07/2025') + '</td><td class="num">—</td></tr>' +
+    '<tr><td><span class="st st-done" aria-hidden="true"></span>Processed — intimation u/s 143(1)</td><td>' + S('2026-07-28','28/07/2026') + '</td><td class="num">—</td></tr>' +
+    '<tr><td><span class="st st-done" aria-hidden="true"></span>Refund determined</td><td>' + S('2026-08-08','08/08/2026') + '</td><td class="num amt-back">' + S(32450, '+32,450 due back') + '</td></tr>' +
+    '<tr><td><span class="st st-open" aria-hidden="true"></span>Credited to bank</td><td>held</td><td class="num">—</td></tr>' +
+    '</tbody></table></div>' +
+    '<p data-dyn="refund-line"></p>' +
+    '<p><a class="btn" href="#/refund">Open the refund diagnosis</a> <a href="#/notices/N-2026-007">Read the processing intimation, decoded →</a></p>'
+  );
+}
+function viewYearRunning(){
+  return wrap(
+    folioHead('Tax Year 2026-27 — the year running now', FOLIOS.year, 'TY 2026-27') +
+    '<p class="crumb">Income you are earning from 01/04/2026 onwards — governed end-to-end by the <strong>Income-tax Act, 2025</strong>. First year with no old-Act shadow.</p>' +
+    '<h2>Advance tax, estimated from salary + last year’s interest ' + chip('data') + '</h2>' +
+    '<div class="tblwrap"><table class="ledger" data-sample="true">' +
+    '<thead><tr><th scope="col">Instalment</th><th scope="col">Due</th><th scope="col" class="num">Estimated (₹)</th></tr></thead><tbody>' +
+    '<tr><td>1st instalment (15%)</td><td>' + S('2026-06-15','15/06/2026') + ' — paid</td><td class="num">' + S(9300,'9,300') + '</td></tr>' +
+    '<tr><td>2nd instalment (45% cumulative)</td><td>' + S('2026-09-15','15/09/2026') + ' · ' + daysUntil('2026-09-15') + ' days</td><td class="num">' + S(18600,'18,600') + '</td></tr>' +
+    '<tr><td>3rd instalment (75% cumulative)</td><td>' + S('2026-12-15','15/12/2026') + '</td><td class="num">' + S(18600,'18,600') + '</td></tr>' +
+    '<tr><td>4th instalment (100%)</td><td>' + S('2027-03-15','15/03/2027') + '</td><td class="num">' + S(15500,'15,500') + '</td></tr>' +
+    '</tbody></table></div>' +
+    '<details class="calc"><summary>How these estimates were calculated ' + chip('rule') + '</summary><div class="calc-body"><p>Projected liability ≈ ' + SR(62000) + ' beyond expected TDS, spread on the instalment percentages (15 / 45 / 75 / 100 — sample schedule, ledger E-13). Interest of ≈ ' + SR(186) + '/month accrues on shortfall (sample rate, E-11). Estimates are projections from your own sample data — they change when your income changes.</p></div></details>' +
+    '<p class="help-aside">Nothing else is due on this year yet. Its return will be filed after 31/03/2027, under the 2025-Act forms tab.</p>'
+  );
+}
+
+function viewDocuments(){
+  const docs = [
+    { name:'Form 16 (salary TDS certificate)', have:true, when:'Received 12/06/2026', who:'Your employer’s HR / payroll — they must issue it after the June TDS filing (sample date, E-16).', wont:'Escalate in writing to the deductor; TDS already deposited still shows in your 26AS, so you can file from 26AS + payslips.', kagaz:true },
+    { name:'Bank interest certificate', have:false, when:'Pending', who:'Your branch, or net-banking → Deposits → Interest certificate. Free.', wont:'AIS rows A2–A4 plus your passbook give the same numbers — slower but sufficient.', kagaz:false },
+    { name:'AIS — Annual Information Statement', have:true, when:'Updated 12/08/2026', who:'You — download from the portal (Services → AIS). HISAAB reads your saved copy.', wont:'—', kagaz:false },
+    { name:'Form 26AS (tax credited to your PAN)', have:true, when:'Fetched 10/08/2026', who:'You — via the portal or your bank’s TRACES link.', wont:'—', kagaz:false },
+    { name:'Capital gains statement', have:null, when:'Not needed on current data', who:'Your broker / MF registrar (CAMS·KFin) issue these.', wont:'If you sold shares or funds this year, this becomes required — tell the filing flow and it will add the step.', kagaz:false },
+    { name:'Home-loan interest certificate', have:null, when:'Not needed on current data', who:'Your lender’s app or branch.', wont:'Only matters under the old rule-set’s housing deduction (sample).', kagaz:false }
+  ];
+  let shelf = docs.map(d => {
+    const st = d.have === true ? '<span class="st st-done" aria-hidden="true"></span>Have it' : d.have === false ? '<span class="st st-other" aria-hidden="true"></span>Pending — on someone else' : '<span class="st st-open" aria-hidden="true"></span>Not needed yet';
+    return '<div class="shelf-doc" data-sample="true"><h3>' + d.name + '</h3>' +
+      '<p class="who"><strong>' + st + '</strong> · ' + S(d.when, d.when) + '</p>' +
+      '<p class="who"><strong>Who to ask:</strong> ' + d.who + '</p>' +
+      (d.wont !== '—' ? '<p class="who"><strong>If they won’t give it:</strong> ' + d.wont + '</p>' : '') +
+      (d.kagaz ? '<p>' + (agentsOff
+        ? '<a href="#/filing/2">Type the values yourself (manual path) →</a> <span class="fail-kind">agent off</span>'
+        : '<button class="btn btn-quiet" type="button" data-action="kagazRead">Read my Form 16 (on this device)</button> <a href="#/filing/2">or type the values yourself</a>') + '</p><div class="kagaz-out"></div>' : '') +
+      '</div>';
+  }).join('');
+  return wrap(
+    folioHead('Document Shelf — what you need before you start', FOLIOS.documents) +
+    '<p>The filing flow needs, at most, the first four. You already hold three. Nothing here uploads anywhere — “read” means read <em>on this device</em>.</p>' +
+    '<div class="shelf">' + shelf + '</div>' +
+    '<p class="help-aside">Missing something with a deadline attached? It appears on <a href="#/attention">Attention</a> with the rupee cost of waiting.</p>'
+  );
+}
+
+function viewAIS(){
+  const rows = AIS_ROWS.map(r => {
+    const flag = r.flag === 'mismatch' ? '<span class="st st-attn" aria-hidden="true"></span>Mismatch' : r.flag === 'duplicate' ? '<span class="st st-changed" aria-hidden="true"></span>Possible duplicate' : r.flag === 'new' ? '<span class="st st-other" aria-hidden="true"></span>New 12/08' : '<span class="st st-done" aria-hidden="true"></span>Looks consistent';
+    return '<tr id="ais-' + r.id + '" data-sample="true"><td class="mono">' + r.id + '</td><td>' + r.src + '<br><span class="colhead">' + r.type + '</span></td>' +
+      '<td class="num">' + S(r.amt, fmt(r.amt)) + '</td><td>' + flag + (r.note ? '<br><span style="font-size:.85em">' + r.note + '</span>' : '') + '</td></tr>';
+  }).join('');
+  return wrap(
+    folioHead('AIS — six rows, three sentences', FOLIOS.ais) +
+    '<p class="crumb">The Annual Information Statement is what banks, employers and registrars report about you. Below: this prototype’s canned on-device reading of the six sample rows. ' + chip('data') + '</p>' +
+    (agentsOff
+      ? '<p class="fail-kind">Agent layer is OFF. The three-sentence summary is hidden; the full table below is the manual path and contains everything the summary said.</p>'
+      : '<ol class="ais-sentences">' +
+        '<li>A bank reported fixed-deposit interest ' + SR(5050) + ' <strong>higher</strong> than your own ledger suggests — <button class="btn btn-quiet" type="button" data-action="gotoAis" data-target="ais-A2">see row A2</button></li>' +
+        '<li>One savings-interest entry appears <strong>twice</strong>; one of the pair is likely a duplicate feed — <button class="btn btn-quiet" type="button" data-action="gotoAis" data-target="ais-A4">see row A4</button></li>' +
+        '<li>A second bank reported ' + SR(2140) + ' of interest that is <strong>new</strong> since 12/08/2026 — <button class="btn btn-quiet" type="button" data-action="gotoAis" data-target="ais-A6">see row A6</button></li>' +
+        '</ol><p>' + chip('data') + ' — deterministic reading of the rows below; you decide what each means. The mutual-fund purchase (A5) is information, not income.</p>') +
+    '<div class="tblwrap"><table class="ledger"><caption>Sample AIS rows, TY 2025-26</caption>' +
+    '<thead><tr><th scope="col">Row</th><th scope="col">Reported by</th><th scope="col" class="num">Amount (₹)</th><th scope="col">Reading</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+    '<p class="help-aside">In the real system each row accepts feedback (correct / duplicate / not mine). Here the buttons are inert by design — this prototype never pretends to talk to the department. What you <em>would</em> do: mark A4 “duplicate”, and either include A2’s number or attach your certificate showing the lower figure.</p>' +
+    '<p><a href="#/failure/ais-update">What if AIS changes after I have already filed? →</a></p>'
+  );
+}
+
+function viewRefund(){
+  const stages = [
+    { name:'Return verified', done:true,  date:'21/07/2025', block:'Nothing pending here. An unverified return never enters this pipeline at all — the loudest failure this product guards against.' },
+    { name:'Processed — intimation issued', done:true, date:'28/07/2026', block:'Common blockers at this stage: mismatch between return and AIS (triggers a proposed adjustment instead of a clean intimation).' },
+    { name:'Refund determined', done:true, date:'08/08/2026', block:'Blockers: an outstanding demand from an earlier year can be set off against the refund before it moves.' },
+    { name:'Sent to bank', done:false, current:true, date:'held', block:'Most common blocker — and yours, on the sample data: the bank account failed pre-validation. Also seen: name mismatch between bank and PAN records; closed or dormant accounts; IFSC changed after a bank merger.' },
+    { name:'Credited', done:false, date:'—', block:'If “sent” but not credited within a few working days (sample), the reissue request path applies.' }
+  ];
+  const list = stages.map((s, i) =>
+    '<div class="stage' + (s.current ? ' current' : '') + '" data-sample="true"><span class="stg-mark" aria-hidden="true">' + (s.done ? '●' : s.current ? '◐' : '○') + '</span><div>' +
+    '<h3>' + (i + 1) + '. ' + s.name + ' — ' + (s.done ? 'done ' + S(s.date, s.date) : s.current ? '<strong>current, held</strong>' : 'not yet') + '</h3>' +
+    '<details class="calc"><summary>Likely blockers at this stage ' + chip('rule') + '</summary><div class="calc-body"><p>' + s.block + '</p></div></details>' +
+    '</div></div>'
+  ).join('');
+  return wrap(
+    folioHead('Refund — a diagnosis, not a status string', FOLIOS.refund, 'AY 2025-26') +
+    '<p data-dyn="refund-line"></p>' + list +
+    '<h2>What to do, in order</h2>' +
+    '<ol><li>Check the bank account’s validation status — <a href="#/failure/bank">this screen walks the sample failure</a>.</li>' +
+    '<li>Fix and re-validate (bank details → re-validate; typically ' + SD('1–2', 'working days') + ' in this sample).</li>' +
+    '<li>Then request refund reissue. Until step 1 is fixed, a reissue request fails silently — which is why HISAAB orders the steps.</li></ol>' +
+    '<p class="help-aside">HISAAB surfaces pre-validation <em>before filing</em> too — the filing flow will not let this failure hide until refund season. ' + chip('rule') + '</p>'
+  );
+}
+
+function viewNotices(){
+  return wrap(
+    folioHead('Notices, decoded', FOLIOS.notices) +
+    '<p>Two sample notices. HISAAB explains what each notice <em>type</em> generally means and routes to the response path. It never judges an individual case — “you’re fine” and “you’re in trouble” are both advice, and both banned here.</p>' +
+    '<div class="tblwrap"><table class="ledger" data-sample="true">' +
+    '<thead><tr><th scope="col">Notice</th><th scope="col">Type</th><th scope="col">Deadline</th><th scope="col" class="num">At stake (₹)</th></tr></thead><tbody>' +
+    '<tr><td><a href="#/notices/N-2025-141"><span class="mono">N-2025-141</span></a></td><td><span class="st st-attn" aria-hidden="true"></span>Proposed adjustment u/s 143(1)(a), AY 2025-26</td><td>' + S('2026-09-05','05/09/2026') + ' · ' + daysUntil('2026-09-05') + ' days</td><td class="num amt-owed">' + S(12300,'12,300') + '</td></tr>' +
+    '<tr><td><a href="#/notices/N-2026-007"><span class="mono">N-2026-007</span></a></td><td><span class="st st-done" aria-hidden="true"></span>Intimation u/s 143(1) — processed, AY 2025-26</td><td>none — informational</td><td class="num">—</td></tr>' +
+    '</tbody></table></div>' +
+    '<p class="help-aside">Reminders about N-2025-141 are capped: one on Tax Home, one here, one on Attention. HISAAB never escalates beyond the facts. <a href="#/failure/notice-deadline">What the final-days state looks like →</a></p>'
+  );
+}
+function viewNoticeDetail(id){
+  if (id === 'N-2026-007'){
+    return wrap(
+      folioHead('N-2026-007 — intimation, decoded', FOLIOS.notices, 'AY 2025-26') +
+      '<p class="crumb"><span class="mono sample">N-2026-007</span><span class="sample-tag">sample</span> · issued ' + S('2026-07-28','28/07/2026') + ' · informational, no deadline</p>' +
+      '<div class="decoded" data-sample="true"><p>Your AY 2025-26 return was processed and the department’s computation <strong>matched yours</strong>. A refund of ' + SR(32450) + ' was determined. This notice type (intimation u/s 143(1); 2025-Act equivalent s.270 — <a href="#/rosetta">Rosetta E-08</a>) is the normal close of processing — it asks nothing of you.</p>' +
+      '<p><strong>Worth checking anyway:</strong> that the refund actually arrives. Yours is currently held — <a href="#/refund">diagnosis</a>.</p></div>' +
+      '<p><a href="#/notices">← All notices</a></p>'
+    );
+  }
+  return wrap(
+    folioHead('N-2025-141 — decoded, with your options', FOLIOS.notices, 'AY 2025-26') +
+    '<p class="crumb"><span class="mono sample">N-2025-141</span><span class="sample-tag">sample</span> · issued ' + S('2026-08-06','06/08/2026') + ' · reply by ' + S('2026-09-05','05/09/2026') + ' — <strong class="count">' + daysUntil('2026-09-05') + ' days left</strong></p>' +
+    '<div class="decoded"><p data-dyn="notice-141"></p></div>' +
+    '<p style="font-size:.85rem">Reading registers — switch in <strong>Fit</strong>: the same facts render in saral (plain), standard, or adhikarik (statutory) language. The substance never changes.</p>' +
+    '<h2>Your two real options ' + chip('rule') + '</h2>' +
+    '<div class="qgrid"><section class="qblock"><h2>Agree with the department’s number</h2>' +
+    '<ul><li>Accept the adjustment in the response screen.</li><li>Pay the resulting ' + SR(12300) + ' (or let it adjust against your held refund of ' + SR(32450) + ' — the set-off is the department’s call, not yours).</li><li>Done — no further exposure on this point.</li></ul>' +
+    '<p><button class="btn" type="button" data-action="noticeRespond" data-mode="agree">Respond: agree (simulated)</button></p></section>' +
+    '<section class="qblock"><h2>Disagree, with reasons</h2>' +
+    '<ul><li>Attach your bank’s interest certificate showing the lower figure.</li><li>Say which AIS row you dispute (A2 — <a href="#/ais">see it</a>).</li><li>The department must consider the response before finalising (sample rule, E-08).</li></ul>' +
+    '<p><button class="btn" type="button" data-action="noticeRespond" data-mode="disagree">Respond: disagree (simulated)</button></p></section></div>' +
+    '<div id="notice-response-out"></div>' +
+    '<p class="help-aside">Neither button is pre-selected, and HISAAB does not hint. Explaining the rule and showing your data is the product; choosing is yours (or your CA’s — <a href="javascript:window.print()" class="no-print">print this page</a> to take along).</p>' +
+    '<p><a href="#/notices">← All notices</a></p>'
+  );
+}
+
+/* ---------- Rosetta ---------- */
+function rosettaSearch(q){
+  q = (q || '').trim().toLowerCase();
+  if (!q) return ROSETTA;
+  return ROSETTA.filter(r =>
+    r.old.toLowerCase().includes(q) || r.neu.toLowerCase().includes(q) ||
+    (r.note && r.note.toLowerCase().includes(q)) || r.kind.includes(q) || r.ev.toLowerCase() === q
+  );
+}
+function rosettaRowHTML(r){
+  return '<div class="rosetta-row" data-sample="true"><span class="rosetta-kind colhead">' + r.kind + '</span>' +
+    '<span class="old-term"><span class="colhead">1961 Act ·</span> ' + r.old + '</span>' +
+    '<span class="rosetta-arrow" aria-hidden="true">⇄</span>' +
+    '<span class="new-term"><span class="colhead">2025 Act ·</span> <strong>' + r.neu + '</strong></span>' +
+    (r.note ? '<span style="font-size:.85em; display:block; color:var(--ink-2)">' + r.note + '</span>' : '') +
+    '<span class="rulecite">source: ledger ' + r.ev + ' · ASSUMED — verify before reliance</span></div>';
+}
+function viewRosetta(){
+  return wrap(
+    folioHead('Rosetta — one tax, two vocabularies', FOLIOS.rosetta) +
+    '<p>The Income-tax Act, 2025 is in force from ' + S('2026-04-01','01/04/2026') + '; the 1961 Act still governs earlier years. Your CA says “80C”, the new portal says “section 123”, and both are right — about different years. Type either language below; both columns are searched.</p>' +
+    '<div class="field"><label for="rosetta-q">Search both vocabularies</label>' +
+    '<p class="fhelp">Try: <button class="btn btn-quiet" type="button" data-action="rosettaTry" data-q="80C">80C</button> <button class="btn btn-quiet" type="button" data-action="rosettaTry" data-q="assessment year">assessment year</button> <button class="btn btn-quiet" type="button" data-action="rosettaTry" data-q="ITR-U">ITR-U</button> <button class="btn btn-quiet" type="button" data-action="rosettaTry" data-q="section 263">section 263</button></p>' +
+    '<input type="text" id="rosetta-q" class="rosetta-search" autocomplete="off" placeholder="e.g. 143(1) — or the new number you just read"></div>' +
+    '<p id="rosetta-count" role="status" class="colhead">' + ROSETTA.length + ' mappings in the ledger</p>' +
+    '<div id="rosetta-results">' + ROSETTA.map(rosettaRowHTML).join('') + '</div>' +
+    '<p class="help-aside">Every row cites an evidence-ledger ID. In this prototype build every mapping is <strong>ASSUMED tier</strong> — drafted without fetching official sources — so every row carries the sample treatment and a verify note. A shipped Rosetta would hold VERIFIED rows with quoted sources, or say nothing. <a href="research/evidence.md">The ledger →</a></p>'
+  );
+}
+function renderRosettaPanel(q){
+  const rows = rosettaSearch(q).slice(0, 8);
+  const out = $('#rosetta-panel-results');
+  if (out) out.innerHTML = rows.length
+    ? rows.map(rosettaRowHTML).join('') + (rosettaSearch(q).length > 8 ? '<p><a href="#/rosetta" data-action="closeRosettaFollow">More matches on the full page →</a></p>' : '')
+    : '<p>No mapping found for “' + String(q).replace(/[<>&]/g,'') + '”. Try a section number (80C, 143), a form (ITR-U), or a phrase (assessment year). If it exists and is missing here, that is a gap in this prototype’s ledger — a shipped Rosetta would log it.</p>';
+}
+
+/* ---------- filing ---------- */
+function agentExplainBtn(key, manualText){
+  if (agentsOff) return '<span class="fail-kind">agent off — </span><a href="#/documents">' + (manualText || 'see the Document Shelf guide') + '</a>';
+  return '<button class="btn btn-quiet" type="button" data-action="explainField" data-key="' + key + '">Explain this field</button>';
+}
+const FIELD_EXPLAIN = {
+  salary:'What: your gross salary before deductions. Where: Form 16, Part B, line 1 (sample layout). Why asked: it is the base of both computations. If wrong: the TDS your employer reported will not reconcile and processing flags a mismatch. ',
+  interest:'What: every rupee of bank interest — savings, FD, everywhere. Where: interest certificates, or AIS rows A2–A4 and A6. Why asked: banks already reported it; returns that skip it get proposed adjustments (yours did, for AY 2025-26). ',
+  s80c:'What: savings the old rule-set rewards — PPF, ELSS, LIC, principal repaid. Where: receipts and fund statements. Why asked: only the old-regime computation uses it; capped at ' + SR(150000) + ' (sample, E-04). ',
+  s80d:'What: health-insurance premium. Where: the insurer’s tax certificate. Why asked: old-regime computation only; capped at ' + SR(25000) + ' in this sample (E-22). '
+};
+function viewFilingWhich(){
+  const d = demo.whichDraft || {};
+  return wrap(
+    folioHead('Which return applies to me?', FOLIOS.filing, 'step 0 of 5') +
+    '<p>Three questions. The answer cites the rule it comes from — it routes you, it does not advise you.</p>' +
+    '<form id="which-form">' +
+    '<fieldset><legend>1. Where did your money come from in TY 2025-26?</legend>' +
+    ['salary::Salary or pension', 'houseprop::Rent from one house', 'interest::Bank interest or dividends', 'capgains::Sold shares, funds or property', 'business::Business or freelance work', 'foreign::Foreign income or foreign assets'].map(opt => {
+      const [k, label] = opt.split('::');
+      return '<label class="choice"><input type="checkbox" name="src" value="' + k + '"' + (d[k] ? ' checked' : '') + '> ' + label + '</label>';
+    }).join('') + '</fieldset>' +
+    '<fieldset><legend>2. Was your total income above ' + SR(5000000) + '?<span class="sample-tag">sample threshold</span></legend>' +
+    '<label class="choice"><input type="radio" name="over50" value="no" checked> No</label>' +
+    '<label class="choice"><input type="radio" name="over50" value="yes"> Yes</label></fieldset>' +
+    '<fieldset><legend>3. If you freelance: would you declare profit as a fixed share of receipts (presumptive)?</legend>' +
+    '<label class="choice"><input type="radio" name="presumptive" value="na" checked> I don’t freelance / not sure</label>' +
+    '<label class="choice"><input type="radio" name="presumptive" value="yes"> Yes — presumptive</label></fieldset>' +
+    '<p><button class="btn btn-primary" type="submit">Show my form</button></p></form>' +
+    '<div id="which-out" aria-live="polite"></div>'
+  );
+}
+function whichResult(srcs, over50, presumptive){
+  let form, why;
+  if (srcs.includes('business') && presumptive === 'yes'){ form = 'ITR-4 (Sugam)'; why = 'Presumptive business or professional income keeps you in the simplified Sugam form (sample rule, E-23).'; }
+  else if (srcs.includes('business')){ form = 'ITR-3'; why = 'Business or freelance income outside the presumptive scheme requires the fuller ITR-3 (sample rule, E-23).'; }
+  else if (srcs.includes('capgains') || srcs.includes('foreign') || over50 === 'yes'){ form = 'ITR-2'; why = 'Capital gains, foreign income or assets, or income above the ' + SR(5000000) + ' line moves you out of the simplest form (sample rule, E-23).'; }
+  else { form = 'ITR-1 (Sahaj)'; why = 'Salary or pension, one house, and interest — within the threshold — fit the simplest form (sample rule, E-23).'; }
+  return '<div class="decoded" data-sample="true"><h2 style="margin-top:0">' + form + ' <span class="sample-tag">sample</span></h2>' +
+    '<p>' + why + ' ' + chip('rule') + '</p>' +
+    '<p><strong>Two-vocabulary note:</strong> these are the 1961-Act form names. For TY 2025-26 the portal shows renumbered forms on the 2025-Act tab — same taxpayer, same facts, different label. <a href="#/rosetta">Rosetta row E-15 ⇄</a></p>' +
+    '<p>This is the rule as sampled applied to the boxes you ticked — not advice about your case, and not a determination that you must file. When in doubt, the rule text wins.</p>' +
+    '<p><a class="btn btn-primary" href="#/filing/1">Continue to guided filing</a></p></div>';
+}
+function viewFilingStep(step){
+  const d = demo.draft;
+  const stepHead = folioHead('Guided filing — TY 2025-26', FOLIOS.filing, 'step ' + step + ' of 5');
+  const nav = function(back, next, nextLabel){
+    return '<div class="path-controls" style="display:flex"><a class="btn" href="#/filing/' + back + '">Back</a>' +
+      (next ? '<a class="btn btn-primary" href="#/filing/' + next + '">' + (nextLabel || 'Continue') + '</a>' : '') + '</div>';
+  };
+  if (step === 1){
+    return wrap(stepHead +
+      '<p>One decision here: <strong>which year are you filing for?</strong> This is where the two vocabularies collide, so HISAAB checks your words instead of rejecting them.</p>' +
+      '<div class="field"><label for="year-input">Type the year — either vocabulary</label>' +
+      '<p class="fhelp">e.g. “Tax Year 2025-26” or the old label “AY 2026-27”. Nothing you type is rejected; it is translated.</p>' +
+      '<input type="text" id="year-input" autocomplete="off" placeholder="Tax Year 2025-26" value="' + (demo.yearTyped || '') + '">' +
+      '<div id="year-map-out" aria-live="polite"></div></div>' +
+      '<fieldset><legend>Confirm the year</legend>' +
+      '<label class="choice"><input type="radio" name="fy" checked> Tax Year 2025-26 <em>(previously “AY 2026-27”)</em> — income of 04/2025–03/2026</label>' +
+      '<label class="choice"><input type="radio" name="fy"> An earlier year (1961-Act vocabulary applies end-to-end)</label></fieldset>' +
+      '<p class="help-aside" data-sample="true">Pre-filing check, run now instead of at refund season: your refund bank account’s validation shows <strong>FAILED</strong> (sample). You can file anyway, but a refund would park exactly the way <a href="#/refund">last year’s did</a>. <a href="#/failure/bank">Fix it first →</a> ' + chip('rule') + '</p>' +
+      nav('which', 2));
+  }
+  if (step === 2){
+    return wrap(stepHead +
+      '<p>Income. Values below were read from your sample Form 16 and AIS — change any of them; every downstream figure recomputes and shows its work.</p>' +
+      '<div class="field"><label for="f-salary">Gross salary (₹)</label>' +
+      '<p class="fhelp">' + agentExplainBtn('salary') + '</p>' +
+      '<input type="number" id="f-salary" data-draft="salary" value="' + d.salary + '" min="0" step="1" inputmode="numeric" autocomplete="off"><div class="explain-out"></div></div>' +
+      '<div class="field"><label for="f-interest">Bank interest, all accounts (₹)</label>' +
+      '<p class="fhelp">' + agentExplainBtn('interest') + ' · AIS suggests ' + SR(48730) + ' + a disputed ' + SR(5050) + ' — <a href="#/ais">see rows</a></p>' +
+      '<input type="number" id="f-interest" data-draft="interest" value="' + d.interest + '" min="0" step="1" inputmode="numeric" autocomplete="off"><div class="explain-out"></div></div>' +
+      '<p class="crumb">Draft saved on this device as you type — <span class="mono">hisaab.demo.v1</span> — and nowhere else. Closing the tab loses nothing.</p>' +
+      nav(1, 3));
+  }
+  if (step === 3){
+    const c = computeBoth(d);
+    return wrap(stepHead +
+      '<p>Deductions the <strong>old</strong> rule-set counts (the new one ignores these and applies lower rates instead — both computations stay on screen).</p>' +
+      '<div class="field"><label for="f-80c">Savings under 80C — PPF, ELSS, LIC (₹)</label>' +
+      '<p class="fhelp">' + agentExplainBtn('s80c') + ' · 2025-Act home: section 123 <a href="#/rosetta">⇄</a></p>' +
+      '<input type="number" id="f-80c" data-draft="s80c" value="' + d.s80c + '" min="0" step="1" inputmode="numeric" autocomplete="off"><div class="explain-out"></div></div>' +
+      '<div class="field"><label for="f-80d">Health insurance premium — 80D (₹)</label>' +
+      '<p class="fhelp">' + agentExplainBtn('s80d') + '</p>' +
+      '<input type="number" id="f-80d" data-draft="s80d" value="' + d.s80d + '" min="0" step="1" inputmode="numeric" autocomplete="off"><div class="explain-out"></div></div>' +
+      '<div id="live-compare">' + compareTableHTML(c) + '</div>' +
+      nav(2, 4));
+  }
+  if (step === 4){
+    const c = computeBoth(d);
+    return wrap(stepHead +
+      '<h2>Review — everything you are about to declare</h2>' +
+      '<div class="tblwrap"><table class="ledger" data-sample="true"><tbody>' +
+      '<tr><td>Year</td><td>Tax Year 2025-26 <em>(AY 2026-27, old label)</em></td></tr>' +
+      '<tr><td>Gross salary</td><td class="num">' + S(d.salary, fmt(d.salary)) + '</td></tr>' +
+      '<tr><td>Bank interest</td><td class="num">' + S(d.interest, fmt(d.interest)) + '</td></tr>' +
+      '<tr><td>80C / 80D entered (old-regime computation only)</td><td class="num">' + S(d.s80c, fmt(d.s80c)) + ' / ' + S(d.s80d, fmt(d.s80d)) + '</td></tr>' +
+      '<tr><td>Position if new regime</td><td class="num">' + positionText(c.newPos) + '</td></tr>' +
+      '<tr><td>Position if old regime</td><td class="num">' + positionText(c.oldPos) + '</td></tr>' +
+      '</tbody></table></div>' +
+      '<fieldset><legend>Regime — the one choice HISAAB will not make</legend>' +
+      '<label class="choice"><input type="radio" name="regime" value="new"> File under the new regime — position ' + positionText(c.newPos) + '</label>' +
+      '<label class="choice"><input type="radio" name="regime" value="old"> File under the old regime — position ' + positionText(c.oldPos) + '</label>' +
+      '<p class="fhelp">Neither is pre-selected. The math for each is one tap away on the <a href="#/year/2025-26">year page</a>.</p></fieldset>' +
+      '<label class="choice"><input type="checkbox" id="declare-check"> I have reviewed the figures above and they are mine. <em>(Never pre-ticked.)</em></label>' +
+      '<div id="step4-err" class="ferr" role="alert"></div>' +
+      '<div class="path-controls" style="display:flex"><a class="btn" href="#/filing/3">Back</a><button class="btn btn-primary" type="button" data-action="toStep5">Continue to submit</button></div>');
+  }
+  // step 5 — submit
+  if (!demo.pendingRef) { demo.pendingRef = makeRef(); saveDemo(); }
+  return wrap(stepHead +
+    '<h2>Submit — with your reference already in hand</h2>' +
+    '<div class="receipt" style="max-width:560px"><p class="colhead">Your reference — generated on this device, before anything is sent</p>' +
+    '<p class="refbig sample" data-sample="true">' + demo.pendingRef.split('-').join(' - ') + '</p>' +
+    '<p style="font-size:.9rem">Because this reference exists <em>before</em> submission, pressing the button twice cannot create two returns, and if the network dies you still hold the handle to quote. Write it down or <button class="btn btn-quiet no-print" type="button" data-action="copyRef">copy it</button>.</p></div>' +
+    '<p>State: <strong id="submit-state">not-submitted</strong> — nothing has left this device. (In this prototype, nothing ever does.)</p>' +
+    '<p><button class="btn btn-primary" type="button" data-action="submitReturn" id="submit-btn">Submit return (simulated)</button></p>' +
+    '<div id="submit-out"></div>' +
+    '<p class="help-aside no-print">Reviewers: tick “Simulate network failure” in the Prototype controls strip below to watch the designed <em>uncertain</em> state instead of a silent spinner.</p>' +
+    '<div class="path-controls" style="display:flex"><a class="btn" href="#/filing/4">Back</a></div>');
+}
+function compareTableHTML(c){
+  return '<div class="tblwrap"><table class="ledger" data-sample="true"><caption>Both computations, live ' + chip('rule') + '</caption>' +
+    '<thead><tr><th scope="col"></th><th scope="col" class="num">New regime (₹)</th><th scope="col" class="num">Old regime (₹)</th></tr></thead><tbody>' +
+    '<tr><td>Total liability</td><td class="num">' + S(c.newTotal, fmt(c.newTotal)) + '</td><td class="num">' + S(c.oldTotal, fmt(c.oldTotal)) + '</td></tr>' +
+    '<tr class="total"><td>Position after TDS of ' + S(TDS_TOTAL, fmt(TDS_TOTAL)) + '</td><td class="num">' + positionText(c.newPos) + '</td><td class="num">' + positionText(c.oldPos) + '</td></tr>' +
+    '</tbody></table></div>' +
+    '<p class="crumb">Full slab-by-slab working on the <a href="#/year/2025-26">year page</a>. HISAAB shows both and recommends neither.</p>';
+}
+
+function viewVerify(){
+  if (!demo.filed){
+    return wrap(folioHead('Verification', FOLIOS.verify) +
+      '<p>No filed-but-unverified return on this device. Verification appears here — loudly, everywhere — the moment a return is filed.</p>' +
+      '<p><a class="btn" href="#/filing/which">Go to guided filing</a></p>');
+  }
+  if (demo.verified){
+    return wrap(folioHead('Verified — this return counts', FOLIOS.verify) +
+      '<p><span class="st st-done" aria-hidden="true"></span>Return ' + '<span class="mono sample">' + demo.ref + '</span> was verified on this device (simulated). Processing comes next; the receipt says what to expect and when.</p>' +
+      '<p><a class="btn btn-primary" href="#/receipt/' + demo.ref + '">Open the receipt</a></p>');
+  }
+  const daysLeft = Math.max(0, 30 - Math.floor((Date.now() - (demo.filedAt || Date.now())) / DAY));
+  return wrap(folioHead('Verify — or the return never happened', FOLIOS.verify) +
+    '<p data-str="verifyMsg"></p>' +
+    '<p><strong class="count">' + daysLeft + ' days</strong> remain in the verification window <span class="sample-tag">sample rule E-20</span>. A return not verified in the window is treated as never filed — late fees and all.</p>' +
+    '<h2>Every route, not just the happy one ' + chip('rule') + '</h2>' +
+    '<ul data-sample="true">' +
+    '<li><strong>Aadhaar OTP</strong> — needs the mobile linked to Aadhaar. OTP delayed? It usually lands within 10 minutes; the window does not shrink while you wait.</li>' +
+    '<li><strong>Net banking</strong> — log into your bank, find the e-verify link under tax services.</li>' +
+    '<li><strong>Bank-account EVC</strong> — needs a pre-validated account (<a href="#/failure/bank">yours currently is not</a> — fix that first for this route).</li>' +
+    '<li><strong>Demat EVC</strong> — if you hold a demat account.</li>' +
+    '<li><strong>DSC</strong> — professionals with a digital signature.</li>' +
+    '<li><strong>ITR-V by post</strong> — print, sign in blue ink, ordinary or speed post to CPC Bengaluru (sample address on the form). Slowest; the postmark must land inside the window.</li></ul>' +
+    '<p><button class="btn btn-primary" type="button" data-action="everifyOk">Simulate: verification succeeds</button> ' +
+    '<button class="btn" type="button" data-action="everifyFail">Simulate: it fails</button></p>');
+}
+
+function proRowsHTML(rows){
+  return rows.map((c, i) =>
+    '<tr tabindex="-1" data-row="' + i + '" data-sample="true"><td>' + c.name + '</td><td class="mono">' + c.pan + '</td><td>' + c.year + '</td>' +
+    '<td>' + (c.status.indexOf('unverified') > -1 ? '<span class="st st-attn" aria-hidden="true"></span><strong>' + c.status + '</strong>' : c.status) + '</td>' +
+    '<td class="num">' + (c.pos === 0 ? '—' : positionText(c.pos)) + '</td>' +
+    '<td>' + (c.next === '—' ? '—' : S(c.next, c.next.split('-').reverse().join('/')) + ' · ' + daysUntil(c.next) + 'd') + '</td>' +
+    '<td>' + (c.tag === 'verify' ? '<a href="#/verify">verify</a>' : c.tag === 'notice' ? '<a href="#/notices/N-2025-141">notice</a>' : c.tag === 'refund' ? '<a href="#/refund">refund</a>' : c.tag === 'file' ? '<a href="#/filing/which">file</a>' : '—') + '</td></tr>'
+  ).join('');
+}
+let proSort = { key:'next', dir:1 };
+function viewPro(){
+  const rows = CLIENTS.slice().sort((a, b) => {
+    const k = proSort.key;
+    let va = a[k], vb = b[k];
+    if (k === 'pos'){ va = a.pos; vb = b.pos; }
+    if (va === '—') va = '9999'; if (vb === '—') vb = '9999';
+    return (va > vb ? 1 : va < vb ? -1 : 0) * proSort.dir;
+  });
+  const TH = (key, label) => '<th scope="col" aria-sort="' + (proSort.key === key ? (proSort.dir === 1 ? 'ascending' : 'descending') : 'none') + '"><button type="button" data-action="proSort" data-key="' + key + '">' + label + ' <span class="sortmark">' + (proSort.key === key ? (proSort.dir === 1 ? '↑' : '↓') : '↕') + '</span></button></th>';
+  return wrap(
+    folioHead('Professional workspace — 12 files, zero onboarding', FOLIOS.pro) +
+    '<p class="crumb">Keys: <span class="kbd">j</span>/<span class="kbd">k</span> move · <span class="kbd">o</span> open first link in row · <span class="kbd">/</span> filter · sort by clicking any column head. Two files are <strong>filed-unverified</strong> — they sort to wherever the risk is, never hidden.</p>' +
+    '<div class="field" style="max-width:340px"><label class="visually-hidden" for="pro-filter">Filter clients</label><input type="text" id="pro-filter" placeholder="Filter: name, status, PAN…" autocomplete="off"></div>' +
+    '<div class="tblwrap"><table class="pro"><caption class="visually-hidden">Client files, sortable</caption>' +
+    '<thead><tr>' + TH('name','Client') + '<th scope="col">PAN</th>' + TH('year','Year') + TH('status','Status') + TH('pos','Position (₹)') + TH('next','Next date') + '<th scope="col">Act</th></tr></thead>' +
+    '<tbody id="pro-tbody">' + proRowsHTML(rows) + '</tbody></table></div>' +
+    '<p class="help-aside">Positions are per-file computations, each with its own how-was-this-calculated trail in the file (not mocked twelve times over in this prototype — one full trail lives on <a href="#/year/2025-26">the year page</a>).</p>'
+  );
+}
+
+function qrPlaceholder(){
+  let cells = '';
+  const seed = fnv(demo.ref || 'preview');
+  for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++){
+    if ((parseInt(seed[(x * 9 + y) % 8], 16) + x * y) % 3 === 0) cells += '<rect x="' + (x * 6) + '" y="' + (y * 6) + '" width="5" height="5" fill="currentColor"/>';
+  }
+  return '<svg class="qr-ph" width="54" height="54" viewBox="0 0 54 54" role="img" aria-label="Decorative QR placeholder — does not scan">' + cells + '</svg><span class="colhead">demo QR — not scannable</span>';
+}
+function viewReceipt(ref){
+  const isPreview = ref === 'preview' || !demo.filed;
+  const useRef = isPreview ? 'HSB-PREV-IEW1-26' : demo.ref;
+  const filedDate = demo.filedAt ? new Date(demo.filedAt) : new Date();
+  const dd = n => (n < 10 ? '0' : '') + n;
+  const stamp = dd(filedDate.getDate()) + '/' + dd(filedDate.getMonth() + 1) + '/' + filedDate.getFullYear() + ', ' + dd(filedDate.getHours()) + ':' + dd(filedDate.getMinutes()) + ' IST';
+  const chainRows = demo.chain.slice(-6).map(c => c.t.slice(11, 19) + '  ' + c.ev + '  #' + c.h).join('<br>');
+  return wrap(
+    folioHead('Receipt <span lang="hi">· प्रमाण</span>', FOLIOS.receipt, useRef) +
+    (isPreview ? '<p class="fail-kind">PREVIEW — no return has been filed on this device. This shows the receipt exactly as it renders after the filing demo.</p>' : '') +
+    '<div class="receipt' + (receiptThermal ? ' receipt--thermal' : '') + '" id="receipt-block" data-sample="true">' +
+    '<h2>HISAAB — filing receipt <span class="sample-tag">sample</span></h2>' +
+    '<p class="colhead">Reference — read it aloud in four small pieces</p>' +
+    '<p class="refbig">' + useRef.split('-').join(' - ') + '</p>' +
+    '<dl>' +
+    '<dt>What happened</dt><dd>Return for Tax Year 2025-26 <em>(old label: AY 2026-27)</em> was submitted to this prototype’s simulated queue on ' + S(stamp, stamp) + '.</dd>' +
+    '</dl>' +
+    '<div class="not-happened"><strong>What did NOT happen:</strong><ul style="margin:.3rem 0">' +
+    '<li>' + (demo.verified && !isPreview ? 'Verified ✓ — this line clears only after verification.' : '<strong>NOT verified.</strong> An unverified return is treated as never filed once the window lapses. <a href="#/verify">Verify →</a>') + '</li>' +
+    '<li>No money moved. No refund was triggered by filing alone.</li>' +
+    '<li>Nothing was sent to any government system — this is an independent prototype.</li></ul></div>' +
+    '<dl>' +
+    '<dt>What happens next, by when <span class="sample-tag">sample</span></dt>' +
+    '<dd>1. Verification — within ' + S('30','30 days') + ' of filing (E-20).</dd>' +
+    '<dd>2. Processing and intimation — typically ' + S('2-12','2–12 weeks') + ' after verification in this sample (E-24).</dd>' +
+    '<dd>3. Refund, if any — after processing, to a <em>pre-validated</em> bank account only (E-25).</dd>' +
+    '<dt>If those dates pass — who to chase</dt>' +
+    '<dd>Quote the reference above. Route: portal grievance desk, then the CPC helpline <span class="mono">' + S('1800-000-0000','1800-000-0000') + '</span> (illustrative number), then the jurisdictional officer listed in your profile.</dd>' +
+    '</dl>' +
+    qrPlaceholder() +
+    '<div class="chain"><span class="colhead">Proof-of-attempt — local hash chain (prototype)</span><br>' + (chainRows || 'no events yet') + '</div>' +
+    '</div>' +
+    '<p class="no-print">' +
+    '<button class="btn" type="button" data-action="printReceipt">Print (A4)</button> ' +
+    '<button class="btn" type="button" data-action="thermalToggle" aria-pressed="' + receiptThermal + '">' + (receiptThermal ? 'Back to A4 layout' : '58 mm thermal layout') + '</button> ' +
+    '<button class="btn" type="button" data-action="shareRedacted">Share redacted</button>' +
+    (!demo.verified && !isPreview ? ' <a class="btn btn-primary" href="#/verify" data-str-cta="verifyCta">Verify now</a>' : '') + '</p>' +
+    '<div id="redact-out"></div>'
+  );
+}
+
+function viewJudge(){
+  const fails = [
+    ['outage','Portal unavailable near a deadline'],
+    ['everify','E-verification fails after successful filing'],
+    ['bank','Bank account not pre-validated (refund blocker)'],
+    ['ais-update','AIS updates after you have filed'],
+    ['notice-deadline','Notice deadline approaching, no response drafted'],
+    ['regime-mix','Two-regime confusion caught at input']
+  ];
+  return wrap(
+    folioHead('Judge — the 90-second walkthrough', FOLIOS.judge) +
+    '<p>Reviewer controls, live. Everything toggles without losing your place; every figure is sample data.</p>' +
+    '<h2>1 · Flip the product’s shape</h2>' +
+    '<div class="fit-row"><span class="fit-label">Layout</span><div class="seg">' +
+    ['rail','card','path'].map(g => '<button type="button" data-action="setGrammar" data-value="' + g + '" aria-pressed="' + (profile.grammar === g) + '">' + g + '</button>').join('') + '</div></div>' +
+    '<div class="fit-row"><span class="fit-label">Register</span><div class="seg">' +
+    ['saral','standard','adhikarik'].map(r => '<button type="button" data-action="setRegister" data-value="' + r + '" aria-pressed="' + (profile.register === r) + '">' + r + '</button>').join('') + '</div></div>' +
+    '<div class="fit-row"><label class="fit-label" for="judge-scale">Text scale</label><input type="range" id="judge-scale" min="0.85" max="1.6" step="0.05" value="' + profile.textScale + '"> <span class="mono">' + Number(profile.textScale).toFixed(2) + '×</span></div>' +
+    '<div class="fit-row"><span class="fit-label">Agent layer</span><div class="seg">' +
+    '<button type="button" data-action="judgeAgents" data-value="on" aria-pressed="' + (!agentsOff) + '">On</button>' +
+    '<button type="button" data-action="judgeAgents" data-value="off" aria-pressed="' + agentsOff + '">Killed — verbs degrade to manual paths</button></div></div>' +
+    '<h2>2 · The walkthrough (90 seconds)</h2>' +
+    '<ol>' +
+    '<li><a href="#/">Tax Home</a> — five questions, each with a rupee figure on inaction; the running balance shows <em>both</em> regime positions and picks neither.</li>' +
+    '<li>Open <strong>Rosetta</strong> (header button — it follows every screen). Search “80C”, then search “section 263”. Both directions hit; every row cites its ledger ID.</li>' +
+    '<li><a href="#/ais">AIS</a> — a firehose reduced to three sentences, each wired to its exact row.</li>' +
+    '<li><a href="#/refund">Refund</a> — a diagnosis, not a status string: the held stage names its likely blockers.</li>' +
+    '<li><a href="#/filing/which">File</a> — which-form in three questions, the regime-mix catch on step 1 (type “AY 2026-27” into the year field), the reference generated <em>before</em> submit, and the not-submitted → uncertain → confirmed truth (tick “Simulate network failure” below first).</li>' +
+    '<li>The filed-but-unverified banner then follows you everywhere until you verify — the loudest state in the product.</li>' +
+    '<li><a href="#/receipt/preview">Receipt</a> — what happened, what did NOT, thermal layout, share-redacted. <button class="btn btn-quiet" type="button" data-action="printReceiptFromJudge">Open print view</button></li>' +
+    '</ol>' +
+    '<h2>3 · Designed failure states</h2>' +
+    '<ul>' + fails.map(f => '<li><a href="#/failure/' + f[0] + '">' + f[1] + '</a></li>').join('') + '</ul>' +
+    '<h2>4 · Verification of the Rosetta ledger</h2>' +
+    '<p><button class="btn" type="button" data-action="rosettaSelfTest">Run Rosetta self-test</button> <span id="rosetta-test-out" role="status"></span></p>' +
+    '<h2>5 · Honest list — what we did not solve</h2>' +
+    '<ul>' +
+    '<li>Every Rosetta mapping is ASSUMED tier: this build fetched no official sources. A real Rosetta needs the Act-to-Act correspondence table verified row by row — that is weeks of legal reading, not a prototype task.</li>' +
+    '<li>Slabs, fees, interest rates, windows and helplines are illustrative. The computation engine is honest about its own math but its constants are sample.</li>' +
+    '<li>Kagaz “reads” a hardcoded Form 16; there is no real OCR on device.</li>' +
+    '<li>The pro workspace shows one computation trail, not twelve; bulk actions are listed, not built.</li>' +
+    '<li>Hindi exists as glosses and registers, not full translation; Bhashini integration is out of scope for a static prototype.</li>' +
+    '<li>Drafts persist to localStorage, not encrypted IndexedDB as the foundation contract prefers for real deployments.</li>' +
+    '</ul>' +
+    '<h2>6 · Paper trail</h2>' +
+    '<p><a href="docs/fingerprint.md">fingerprint.md</a> · <a href="research/evidence.md">evidence.md</a> · <a href="docs/demo-script.md">demo-script.md</a> · <a href="README.md">README</a></p>'
+  );
+}
+
+function viewFailure(id){
+  const back = '<p><a class="btn" href="#/">Back to safety — Tax Home</a></p>';
+  if (id === 'outage'){
+    return wrap('<div class="fail-screen">' + folioHead('The portal is unreachable — and your deadline is close', FOLIOS.failure, 'failure') +
+      '<p class="fail-kind">Designed failure state · portal outage near deadline</p>' +
+      '<div class="fail-box" data-sample="true"><p><span class="st st-attn" aria-hidden="true"></span><strong>Nothing you typed is lost.</strong> Saved on this device at ' + S('14:31','14:31 IST') + ': year selection, income figures, deduction entries, your pre-generated reference <span class="mono">' + (demo.pendingRef || 'HSB-····-····-26') + '</span>.</p>' +
+      '<p><strong>NOT saved anywhere else:</strong> nothing has reached any server. The department has no record of an attempt yet.</p></div>' +
+      '<h2>Your position if the deadline passes during the outage</h2>' +
+      '<p data-sample="true">The late fee (' + SR(5000) + ' sample) attaches to filing date, not to trying. What protects you: the department has historically extended deadlines for verified outages <em>(sample claim, E-26 — verify)</em>, and your local proof-of-attempt chain records each failed attempt with a timestamp — print it, quote it in a grievance.</p>' +
+      '<p>Auto-retry runs every few minutes with backoff. Meanwhile: <a href="#/documents">finish assembling documents</a> — that work survives.</p>' + back + '</div>');
+  }
+  if (id === 'everify'){
+    return wrap('<div class="fail-screen">' + folioHead('Verification failed — the return still does not count', FOLIOS.failure, 'failure') +
+      '<p class="fail-kind">Designed failure state · e-verification failure after filing</p>' +
+      '<div class="fail-box"><p><span class="st st-attn" aria-hidden="true"></span>The Aadhaar OTP route failed (simulated) — OTP not delivered. <strong>Your return is filed but NOT verified. Filed-but-unverified is treated as never filed once the window closes.</strong></p></div>' +
+      '<h2>What actually failed, and the five other doors</h2>' +
+      '<p>OTP delivery depends on the mobile number linked to Aadhaar — if you changed numbers, that link is stale and no amount of retrying helps. The window does not pause, so switch routes instead: net banking, bank-account EVC (needs pre-validation), demat EVC, DSC, or signed ITR-V by post. All six are listed with their catches on <a href="#/verify">the verification screen</a>.</p>' +
+      '<p><a class="btn btn-primary" href="#/verify">Try another route</a></p>' + back + '</div>');
+  }
+  if (id === 'bank'){
+    return wrap('<div class="fail-screen">' + folioHead('This bank account cannot receive a refund yet', FOLIOS.failure, 'failure') +
+      '<p class="fail-kind">Designed failure state · bank account not pre-validated</p>' +
+      '<div class="fail-box" data-sample="true"><p><span class="st st-attn" aria-hidden="true"></span>Account <span class="mono">' + S('XXXXXX4417','XXXXXX4417') + '</span> · validation status: <strong>FAILED</strong> — the IFSC on record (' + S('DHNV0000231','DHNV0000231') + ') stopped existing when the bank merged <em>(sample cause)</em>.</p></div>' +
+      '<p>This failure is silent in the wild: it blocks refunds for months and nothing tells you. HISAAB checks it <strong>before filing</strong> (step 1 of the flow) and at the refund stage.</p>' +
+      '<h2>Fix, in order</h2>' +
+      '<ol><li>Get the post-merger IFSC from your bank (passbook front page, or the bank’s merger notice).</li>' +
+      '<li>Update the account entry and re-validate — ' + SD('1–2', 'working days') + ' in this sample.</li>' +
+      '<li>If a refund is already held on it (yours: ' + SR(32450) + '), then request reissue after validation succeeds.</li></ol>' +
+      '<p><a class="btn" href="#/refund">Back to refund diagnosis</a></p>' + back + '</div>');
+  }
+  if (id === 'ais-update'){
+    return wrap('<div class="fail-screen">' + folioHead('AIS changed after you filed', FOLIOS.failure, 'failure') +
+      '<p class="fail-kind">Designed failure state · post-filing AIS update</p>' +
+      '<div class="fail-box" data-sample="true"><p><span class="st st-changed" aria-hidden="true"></span>On ' + S('2026-08-12','12/08/2026') + ', after your (hypothetical) filing, a bank added ' + SR(2140) + ' of interest to your AIS (row A6).</p></div>' +
+      '<h2>What it means</h2><p>Not an accusation and not yet a demand. Reporters file late; AIS moves. If your return already included the amount, the entries reconcile and nothing follows. If not, the mismatch may surface at processing as a proposed adjustment — the notice type <a href="#/notices/N-2025-141">decoded here</a>.</p>' +
+      '<h2>Your options, neutrally</h2>' +
+      '<ul><li>Reconcile: check whether your filed figure already covers the new row. <a href="#/ais">The rows →</a></li>' +
+      '<li>Correct: an updated return (ITR-U vocabulary under the 1961 Act; s.263(6) style under the 2025 Act — <a href="#/rosetta">Rosetta E-10</a>) exists for adding missed income, with extra tax by slab of lateness (sample).</li>' +
+      '<li>Wait: if the amount is inside what you declared, no action is a legitimate option.</li></ul>' +
+      '<p>HISAAB lists the doors; which to walk through is yours to decide.</p>' + back + '</div>');
+  }
+  if (id === 'notice-deadline'){
+    return wrap('<div class="fail-screen">' + folioHead('Nine days left on N-2025-141 — this screen is as loud as it gets', FOLIOS.failure, 'failure') +
+      '<p class="fail-kind">Designed failure state · notice deadline approaching</p>' +
+      '<div class="fail-box" data-sample="true"><p><span class="st st-attn" aria-hidden="true"></span>Reply due ' + S('2026-09-05','05/09/2026') + ' — <strong class="count">' + daysUntil('2026-09-05') + ' days</strong>. If silent: the proposed ' + SR(12300) + ' stands and can be set off against your held refund.</p></div>' +
+      '<p><strong>The escalation cap, stated as a rule:</strong> HISAAB shows this state on Tax Home, on Attention, and here — three places, no red flashing, no countdown animation, no daily nag. Urgency is real; theatre is banned. What escalates is <em>specificity</em>: this final-days screen pre-fills the response checklist.</p>' +
+      '<h2>Respond in under ten minutes</h2>' +
+      '<ol><li>Decide agree / disagree — <a href="#/notices/N-2025-141">the decoded notice</a> lays out both, with what each costs.</li>' +
+      '<li>If disagreeing: the interest certificate is the one attachment that matters (Document Shelf has the “who to ask” line).</li>' +
+      '<li>Submit the response and keep the acknowledgement — receipts are the product here.</li></ol>' + back + '</div>');
+  }
+  // regime-mix
+  return wrap('<div class="fail-screen">' + folioHead('You used the old vocabulary for a new-Act year — caught, not rejected', FOLIOS.failure, 'failure') +
+    '<p class="fail-kind">Designed failure state · two-regime confusion</p>' +
+    '<div class="fail-box" data-sample="true"><p><span class="st st-changed" aria-hidden="true"></span>You typed <span class="mono">“AY 2026-27”</span> into a field that expects 2025-Act vocabulary. Old error message: <em>“Invalid year.”</em> This product’s behaviour instead:</p>' +
+    '<p>“Assessment Year 2026-27” and “Tax Year 2025-26” are the <strong>same twelve months of income</strong> (04/2025–03/2026) under two Acts’ naming. We mapped your words — nothing was rejected, nothing needs retyping. <a href="#/rosetta">Rosetta row E-03 ⇄</a></p></div>' +
+    '<p>The catch works in both directions: type “Tax Year 2024-25” into an old-Act context and HISAAB explains that years before the switchover keep 1961-Act names end-to-end.</p>' +
+    '<p>Try it live: <a href="#/filing/1">filing step 1</a>, year field.</p>' + back + '</div>');
+}
+
+/* ================================================================
+   ROUTER, EVENTS, DIALOGS, SUBMIT STATE MACHINE — completion
+   ================================================================ */
+let receiptThermal = false;
+let lastFocus = null;
+let rosettaLastFocus = null;
+let retryTimer = null;
+let retryAttempt = 0;
+let proFilterVal = '';
+let proRowIdx = -1;
+
+function view404(hash){
+  return wrap(folioHead('No such folio', FOLIOS.failure) +
+    '<p>Nothing lives at <span class="mono">' + String(hash).replace(/[<>&]/g, '') + '</span>. Nothing was lost — drafts stay on this device.</p>' +
+    '<p><a class="btn btn-primary" href="#/">Tax Home</a> <a class="btn" href="#/judge">Judge view</a></p>');
+}
+
+/* ---------- unmissable verify banner ---------- */
+function syncVerifyAlert(){
+  const el = $('#verify-alert');
+  if (!el) return;
+  const show = demo.filed && !demo.verified;
+  el.hidden = !show;
+  const days = $('#verify-days');
+  if (show && days){
+    const left = Math.max(0, 30 - Math.floor((Date.now() - (demo.filedAt || Date.now())) / DAY));
+    days.innerHTML = '<span class="count">' + left + ' days</span> left in the window <span class="sample-tag">sample</span> · ref <span class="mono">' + (demo.ref || '') + '</span>';
+  }
+}
+
+/* ---------- Fit dialog + judge controls stay in sync ---------- */
+function syncFitDialog(){
+  const press = (action, current) => $$('[data-action="' + action + '"]').forEach(b => {
+    if (b.dataset.value) b.setAttribute('aria-pressed', String(b.dataset.value === current));
+  });
+  press('setGrammar', profile.grammar);
+  press('setContrast', profile.contrast);
+  press('setRegister', profile.register);
+  press('setMotion', profile.motion);
+  const s = $('#fit-scale');
+  if (s){ s.value = profile.textScale; const o = $('#fit-scale-out'); if (o) o.textContent = Number(profile.textScale).toFixed(2) + '×'; }
+  const js = $('#judge-scale'); if (js && document.activeElement !== js) js.value = profile.textScale;
+  const t = $('#fit-json'); if (t && document.activeElement !== t) t.value = JSON.stringify(profile);
+}
+
+/* ---------- router (hash routes; back/forward work; focus moves to h1) ---------- */
+function render(focusH1){
+  const main = $('#main');
+  if (!main) return;
+  const hash = (location.hash && location.hash !== '#') ? location.hash : '#/';
+  const parts = hash.replace(/^#\//, '').split('/').map(p => { try{ return decodeURIComponent(p); }catch(e){ return p; } });
+  const route = parts[0] || '';
+  let html, docTitle;
+  switch (route){
+    case '':          html = HOME_HTML; docTitle = 'HISAAB — Tax Home'; break;
+    case 'attention': html = viewAttention(); docTitle = 'HISAAB — Attention'; break;
+    case 'year':      html = viewYear(parts[1] || '2025-26'); docTitle = 'HISAAB — Year ' + (parts[1] || '2025-26'); break;
+    case 'documents': html = viewDocuments(); docTitle = 'HISAAB — Document Shelf'; break;
+    case 'ais':       html = viewAIS(); docTitle = 'HISAAB — AIS Explainer'; break;
+    case 'refund':    html = viewRefund(); docTitle = 'HISAAB — Refund diagnosis'; break;
+    case 'notices':   html = parts[1] ? viewNoticeDetail(parts[1]) : viewNotices(); docTitle = 'HISAAB — Notices'; break;
+    case 'rosetta':   html = viewRosetta(); docTitle = 'HISAAB — Rosetta'; break;
+    case 'filing': {
+      const st = (parts[1] === 'which' || !parts[1]) ? 'which' : Math.min(5, Math.max(1, parseInt(parts[1], 10) || 1));
+      html = st === 'which' ? viewFilingWhich() : viewFilingStep(st);
+      docTitle = 'HISAAB — Filing';
+      break;
+    }
+    case 'pro':       html = viewPro(); docTitle = 'HISAAB — Professional workspace'; proRowIdx = -1; break;
+    case 'receipt':   html = viewReceipt(parts[1] || 'preview'); docTitle = 'HISAAB — Receipt'; break;
+    case 'verify':    html = viewVerify(); docTitle = 'HISAAB — Verify'; break;
+    case 'judge':     html = viewJudge(); docTitle = 'HISAAB — Judge walkthrough'; break;
+    case 'failure':   html = viewFailure(parts[1] || 'outage'); docTitle = 'HISAAB — Failure state'; break;
+    default:          html = view404(hash); docTitle = 'HISAAB — no such folio';
+  }
+  main.innerHTML = html;
+  $$('nav.primary a').forEach(a => {
+    const seg = (a.getAttribute('href') || '').replace(/^#\//, '').split('/')[0];
+    if (seg === route) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  applyRegister();
+  if (route === '') syncPath();
+  if (route === 'pro' && proFilterVal){ const f = $('#pro-filter'); if (f){ f.value = proFilterVal; proApplyFilter(); } }
+  syncFitDialog();
+  document.title = docTitle;
+  if (focusH1 !== false){
+    window.scrollTo(0, 0);
+    const h = $('#view-h1'); if (h) h.focus();
+  }
+}
+
+/* ---------- Fit dialog (APG: trap, Esc, restore) ---------- */
+function openFit(){
+  lastFocus = document.activeElement;
+  const d = $('#fit-dialog');
+  d.hidden = false;
+  syncFitDialog();
+  const f = d.querySelector('button, input, [href]');
+  if (f) f.focus();
+}
+function closeFit(){
+  $('#fit-dialog').hidden = true;
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+function trapTab(e, container){
+  const foci = Array.from(container.querySelectorAll('button, [href], input, select, textarea, summary'))
+    .filter(el => !el.disabled && el.offsetParent !== null);
+  if (!foci.length) return;
+  const first = foci[0], last = foci[foci.length - 1];
+  if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+}
+
+/* ---------- Rosetta side panel ---------- */
+function openRosetta(){
+  rosettaLastFocus = document.activeElement;
+  const p = $('#rosetta-panel');
+  p.hidden = false;
+  $('#rosetta-open').setAttribute('aria-expanded', 'true');
+  renderRosettaPanel(($('#rosetta-panel-q') || {}).value || '');
+  const q = $('#rosetta-panel-q'); if (q) q.focus();
+}
+function closeRosetta(){
+  const p = $('#rosetta-panel');
+  if (p.hidden) return;
+  p.hidden = true;
+  $('#rosetta-open').setAttribute('aria-expanded', 'false');
+  if (rosettaLastFocus && rosettaLastFocus.focus) rosettaLastFocus.focus();
+}
+function rosettaPageSearch(q){
+  const res = $('#rosetta-results'), cnt = $('#rosetta-count');
+  if (!res) return;
+  const rows = rosettaSearch(q);
+  res.innerHTML = rows.length ? rows.map(rosettaRowHTML).join('') :
+    '<p>No mapping found for “' + String(q).replace(/[<>&]/g, '') + '”. A shipped Rosetta would log this miss for a human to add the verified row. The department’s own 1961→2025 correspondence utility is the authoritative source meanwhile.</p>';
+  if (cnt) cnt.textContent = rows.length + ' of ' + ROSETTA.length + ' mappings' + ((q || '').trim() ? ' match' : ' in the ledger');
+}
+function rosettaSelfTest(){
+  const out = $('#rosetta-test-out');
+  if (!out) return;
+  const t = [];
+  t.push(['every row carries both vocabularies + a ledger ID', ROSETTA.every(r => r.old && r.neu && /^E-\d+$/.test(r.ev))]);
+  t.push(['old→new: “80C” reaches its 2025-Act row', rosettaSearch('80c').some(r => r.neu.indexOf('123') > -1)]);
+  t.push(['new→old: “section 123” reaches the 80C row', rosettaSearch('123').some(r => r.old.indexOf('80C') > -1)]);
+  t.push(['“assessment year” maps to Tax Year', rosettaSearch('assessment year').some(r => r.neu.toLowerCase().indexOf('tax year') > -1)]);
+  t.push(['≥20 mappings in the ledger', ROSETTA.length >= 20]);
+  const pass = t.filter(x => x[1]).length;
+  out.innerHTML = pass + '/' + t.length + ' checks pass — ' + t.map(x => (x[1] ? '✓ ' : '✗ ') + x[0]).join(' · ');
+  announce('Rosetta self-test: ' + pass + ' of ' + t.length + ' checks pass.');
+}
+
+/* ---------- Find (Rasta — routes, never answers) ---------- */
+function runFind(q){
+  const out = $('#find-results');
+  const s = (q || '').trim().toLowerCase();
+  if (!out) return;
+  if (!s){ out.innerHTML = ''; return; }
+  if (agentsOff){
+    out.innerHTML = '<p>Find (an agent verb) is switched off. Manual path: every screen is in the navigation above — Tax Home, Attention, Year, Documents, AIS, Refund, Notices, Rosetta, File, Pro.</p>';
+    return;
+  }
+  const hits = [];
+  ALIASES.forEach(a => {
+    const score = a.q.reduce((m, alias) => {
+      alias = alias.trim().toLowerCase();
+      if (!alias) return m;
+      if (s === alias) return Math.max(m, 3);
+      if (s.includes(alias) || alias.includes(s)) return Math.max(m, alias.length > 2 ? 2 : 1);
+      return m;
+    }, 0);
+    if (score > 0) hits.push({ score: score, a: a });
+  });
+  hits.sort((x, y) => y.score - x.score);
+  const top = hits.slice(0, 4);
+  out.innerHTML = top.length
+    ? '<ul>' + top.map(h => '<li><a href="' + h.a.to + '">' + h.a.label + '</a></li>').join('') + '</ul>'
+    : '<p>No match for “' + s.replace(/[<>&]/g, '') + '”. Try “refund”, “notice”, “which form”, “80C” — or the navigation above. Find routes; it never answers a tax question itself.</p>';
+  announce(top.length ? top.length + ' destinations found — links below the search box.' : 'No match found. Suggestions shown below the search box.');
+}
+
+/* ---------- two-vocabulary catch on the year field ---------- */
+function yearMap(v){
+  const out = $('#year-map-out');
+  if (!out) return;
+  demo.yearTyped = v; saveDemo();
+  const s = (v || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  if (!s){ out.innerHTML = ''; return; }
+  const oldWord = /\ba\.?y\b|assessment/.test(s);
+  const newWord = /tax year|\bty\b/.test(s);
+  const y2627 = /26\D{0,3}27/.test(s);
+  const y2526 = /25\D{0,3}26/.test(s);
+  const y2425 = /24\D{0,3}25/.test(s);
+  if (oldWord && y2627){
+    out.innerHTML = '<div class="explain-block" data-sample="true"><strong>Caught, not rejected:</strong> “AY 2026-27” is the 1961-Act name for the same twelve months the 2025 Act calls <strong>Tax Year 2025-26</strong>. Your words were mapped — continue below, nothing needs retyping. <a href="#/rosetta">Rosetta E-03 ⇄</a></div>';
+  } else if (newWord && y2526){
+    out.innerHTML = '<div class="explain-block"><strong>Matches:</strong> Tax Year 2025-26 — 2025-Act vocabulary, the year this filing is for.</div>';
+  } else if (oldWord && y2526){
+    out.innerHTML = '<div class="explain-block" data-sample="true">“AY 2025-26” is an <strong>earlier</strong> year — it keeps 1961-Act vocabulary end-to-end and files from the old-Act forms tab. If you meant the year that ended 31/03/2026, its new name is Tax Year 2025-26. <a href="#/rosetta">Rosetta ⇄</a></div>';
+  } else if (newWord && y2425){
+    out.innerHTML = '<div class="explain-block" data-sample="true">Years before the switchover keep their old names: what you typed is called <strong>AY 2025-26</strong> (1961 Act) end-to-end. Nothing is rejected — the label is translated. <a href="#/rosetta">Rosetta E-03 ⇄</a></div>';
+  } else if (newWord && y2627){
+    out.innerHTML = '<div class="explain-block" data-sample="true">Tax Year 2026-27 is the year <strong>running now</strong> — its return is filed after 31/03/2027. This filing is for <strong>Tax Year 2025-26</strong>. <a href="#/year/2026-27">The running year’s page →</a></div>';
+  } else if (/\d/.test(s)){
+    out.innerHTML = '<div class="explain-block">Type the year either way — “Tax Year 2025-26” (2025 Act) or “AY 2026-27” (1961 Act). Both name the income of 04/2025–03/2026.</div>';
+  } else {
+    out.innerHTML = '';
+  }
+}
+
+/* ---------- pro table: filter + sort + keys ---------- */
+function proComparator(a, b){
+  const k = proSort.key;
+  let va = a[k], vb = b[k];
+  if (va === '—') va = '9999'; if (vb === '—') vb = '9999';
+  return (va > vb ? 1 : va < vb ? -1 : 0) * proSort.dir;
+}
+function proApplyFilter(){
+  const tb = $('#pro-tbody');
+  if (!tb) return;
+  const q = proFilterVal.trim().toLowerCase();
+  const rows = CLIENTS.slice().sort(proComparator);
+  const list = q ? rows.filter(c => (c.name + ' ' + c.pan + ' ' + c.status + ' ' + c.year).toLowerCase().includes(q)) : rows;
+  tb.innerHTML = list.length ? proRowsHTML(list)
+    : '<tr><td colspan="7">No file matches “' + q.replace(/[<>&]/g, '') + '”. Clear the filter to see all ' + CLIENTS.length + '.</td></tr>';
+  proRowIdx = -1;
+}
+
+/* ---------- agent verbs (deterministic; every one has a manual path) ---------- */
+function kagazRead(el){
+  const doc = el.closest('.shelf-doc');
+  const out = doc && doc.querySelector('.kagaz-out');
+  if (!out) return;
+  chainAdd('KAGAZ_READ form16');
+  out.innerHTML = '<div class="explain-block" data-sample="true"><p style="margin-top:0">' + chip('data') + ' Read on this device — nothing uploaded. PAN and address were redacted before display.</p>' +
+    '<div class="tblwrap"><table class="ledger"><tbody>' +
+    '<tr><td>Employer</td><td>Vistara Textiles Ltd · TAN <span class="mono">' + S('BLRV.....E', 'BLRV•••••E') + '</span></td></tr>' +
+    '<tr><td>Gross salary (Part B, line 1)</td><td class="num">' + S(1420000, '14,20,000') + '</td></tr>' +
+    '<tr><td>TDS deposited (Part A total)</td><td class="num">' + S(146000, '1,46,000') + '</td></tr>' +
+    '<tr><td>Standard deduction shown</td><td class="num">' + S(75000, '75,000') + '</td></tr>' +
+    '</tbody></table></div>' +
+    '<p style="margin-bottom:0">These match the filing draft. Kagaz never fills a field you have not seen — <a href="#/filing/2">review them yourself in step 2</a>.</p></div>';
+  announce('Form 16 read on this device. Four values extracted and shown; nothing was uploaded.');
+}
+function explainField(el){
+  const field = el.closest('.field');
+  const out = field && field.querySelector('.explain-out');
+  if (!out) return;
+  out.innerHTML = '<div class="explain-block">' + (FIELD_EXPLAIN[el.dataset.key] || '') + chip('rule') +
+    ' <a href="#/documents">Manual path: the Document Shelf names who to ask.</a></div>';
+}
+function gotoAis(id){
+  const row = document.getElementById(id);
+  if (!row) return;
+  row.scrollIntoView({ block: 'center' });
+  row.classList.add('hilite');
+  row.setAttribute('tabindex', '-1');
+  row.focus();
+  setTimeout(() => row.classList.remove('hilite'), 2600);
+}
+
+/* ---------- notice response (its own small receipt) ---------- */
+function noticeRespond(mode){
+  const out = $('#notice-response-out');
+  if (!out) return;
+  const ref = 'NTC-' + makeRef().slice(4);
+  chainAdd('NOTICE_RESPONSE ' + mode + ' ' + ref);
+  out.innerHTML = '<div class="receipt" data-sample="true"><h2>Response receipt <span class="sample-tag">sample</span></h2>' +
+    '<p class="colhead">Reference — read it aloud in pieces</p>' +
+    '<p class="refbig">' + ref.split('-').join(' - ') + '</p>' +
+    '<dl><dt>What happened</dt><dd>Your “' + (mode === 'agree' ? 'agree' : 'disagree, with reasons') + '” response to <span class="mono">N-2025-141</span> was recorded in this prototype’s simulated queue.</dd></dl>' +
+    '<div class="not-happened"><strong>What did NOT happen:</strong> nothing reached the department — this is an independent prototype. In the real flow the portal issues its own acknowledgement; that one is the one to keep.</div>' +
+    '<dl><dt>What happens next, by when <span class="sample-tag">sample</span></dt><dd>' + (mode === 'agree'
+      ? 'The adjustment is finalised and any demand becomes payable; a held refund (' + SR(32450) + ') may absorb it by set-off — the department’s call, not yours.'
+      : 'The department must consider the response before finalising (sample rule, E-08). If it finalises against you anyway, the demand screen lists the disagreement routes.') + '</dd>' +
+    '<dt>Who to chase if silence follows</dt><dd>Quote ' + ref + ' at the portal grievance desk after ' + S('30', '30 days') + ' (sample).</dd></dl></div>';
+  announce('Response recorded in the prototype. A receipt with reference ' + ref + ' is shown.');
+}
+
+/* ---------- step 4 gate: never pre-selected, never pre-ticked ---------- */
+function toStep5(){
+  const err = $('#step4-err');
+  const regime = document.querySelector('input[name="regime"]:checked');
+  const declared = $('#declare-check');
+  const msgs = [];
+  if (!regime) msgs.push('Choose which regime you are filing under — the two options above each show their computed position. Nothing is pre-selected, because that choice is yours, not HISAAB’s.');
+  if (!declared || !declared.checked) msgs.push('Tick the review declaration above the buttons. It confirms the figures are yours — it is never pre-ticked, because agents prepare and humans commit.');
+  if (msgs.length){
+    if (err){ err.innerHTML = msgs.join('<br>'); err.setAttribute('tabindex', '-1'); err.focus(); }
+    announce(msgs.join(' '));
+    return;
+  }
+  demo.regime = regime.value; saveDemo();
+  location.hash = '#/filing/5';
+}
+
+/* ---------- submit: not-submitted → uncertain → confirmed ---------- */
+function uncertainHTML(){
+  return '<div class="uncertain-wrap" data-sample="true"><h2 style="margin-top:0"><span class="st st-changed" aria-hidden="true"></span>Uncertain — sent, no acknowledgement</h2>' +
+    '<p><strong>What we know:</strong> the request left this device; no acknowledgement came back. This is a designed state, not an error page — the outcome is genuinely unknown, and saying so is the honest thing.</p>' +
+    '<p><strong>What protects you:</strong> your reference <span class="mono">' + (demo.pendingRef || '') + '</span> was generated <em>before</em> submission, so retrying cannot create a duplicate return — and you already hold the handle to quote if this never resolves.</p>' +
+    '<p><strong>What we are doing:</strong> auto-retry with backoff — attempt <span id="retry-count" class="count">' + retryAttempt + '</span> so far. <button class="btn btn-quiet" type="button" data-action="retryNow">Retry now</button></p>' +
+    '<p><strong>Meanwhile, something useful:</strong> <a href="#/documents">finish the Document Shelf</a> — that work is local and survives whatever the network does.</p>' +
+    '<p class="colhead no-print">Reviewer: untick “Simulate network failure” in the strip below, then Retry now — watch this resolve to confirmed.</p></div>';
+}
+function scheduleRetry(){
+  clearTimeout(retryTimer);
+  const delay = Math.min(3000 * Math.pow(2, retryAttempt), 24000);
+  retryTimer = setTimeout(attemptResolve, delay);
+}
+function attemptResolve(){
+  retryAttempt++;
+  chainAdd('RETRY_' + retryAttempt + ' ' + (demo.pendingRef || ''));
+  const rc = $('#retry-count'); if (rc) rc.textContent = retryAttempt;
+  if (netFail){
+    announce('Retry ' + retryAttempt + ' — still no acknowledgement. State stays uncertain; your reference is safe and cannot duplicate.');
+    scheduleRetry();
+  } else {
+    confirmSubmit();
+  }
+}
+function confirmSubmit(){
+  clearTimeout(retryTimer);
+  demo.filed = true;
+  demo.verified = false;
+  demo.ref = demo.pendingRef || makeRef();
+  demo.pendingRef = null;
+  demo.filedAt = Date.now();
+  chainAdd('ACK_RECEIVED ' + demo.ref);
+  saveDemo();
+  syncVerifyAlert();
+  announce('Confirmed. Filed — NOT yet verified. An unverified return is treated as never filed; the receipt is open with the verification routes.');
+  location.hash = '#/receipt/' + demo.ref;
+}
+function submitReturn(){
+  if (demo.filed && demo.ref){ location.hash = '#/receipt/' + demo.ref; return; }
+  const btn = $('#submit-btn'), out = $('#submit-out'), st = $('#submit-state');
+  if (btn) btn.disabled = true;
+  if (st) st.textContent = 'submitting — your reference is already yours';
+  chainAdd('SUBMIT_ATTEMPT ' + (demo.pendingRef || ''));
+  retryAttempt = 0;
+  setTimeout(() => {
+    if (netFail){
+      if (st) st.textContent = 'uncertain — sent, no acknowledgement';
+      chainAdd('NO_ACK ' + (demo.pendingRef || ''));
+      if (out) out.innerHTML = uncertainHTML();
+      announce('State: uncertain. Sent, no acknowledgement received. Auto-retry is running with backoff; the pre-generated reference makes a duplicate impossible.');
+      scheduleRetry();
+    } else {
+      confirmSubmit();
+    }
+  }, 800);
+}
+
+/* ---------- share redacted + copy ---------- */
+function fallbackCopy(txt){
+  const ta = document.createElement('textarea');
+  ta.value = txt; ta.setAttribute('readonly', '');
+  ta.style.position = 'absolute'; ta.style.left = '-9999px';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); announce('Copied.'); }
+  catch(e){ announce('Copy failed — select the text and copy it by hand.'); }
+  document.body.removeChild(ta);
+}
+function copyText(txt){
+  if (!txt){ announce('Nothing to copy yet.'); return; }
+  try{
+    navigator.clipboard.writeText(txt).then(() => announce('Copied: ' + txt), () => fallbackCopy(txt));
+  }catch(e){ fallbackCopy(txt); }
+}
+function shareRedacted(){
+  const out = $('#redact-out');
+  if (!out) return;
+  const ref = demo.ref || 'HSB-PREV-IEW1-26';
+  const txt = 'HISAAB filing receipt (independent prototype — sample data)\n' +
+    'Ref: ' + ref + '\n' +
+    'Taxpayer: [name redacted]\n' +
+    'PAN: [redacted]\n' +
+    'Bank a/c: [redacted]\n' +
+    'Year: Tax Year 2025-26 (old label: AY 2026-27)\n' +
+    'State: filed' + (demo.verified ? ', verified' : ', NOT verified — verification pending') + '\n' +
+    'Nothing was sent to any government system.';
+  out.innerHTML = '<p>Identifiers were masked <em>before</em> this block was produced — safe for a WhatsApp family group. ' +
+    '<button class="btn btn-quiet" type="button" data-action="copyRedacted">Copy text</button></p>' +
+    '<pre class="redact-out" id="redact-pre"></pre>';
+  $('#redact-pre').textContent = txt;
+  announce('Redacted share block ready, below the receipt.');
+}
+
+/* ================================================================
+   EVENT DELEGATION
+   ================================================================ */
+document.addEventListener('click', e => {
+  if (e.target && e.target.id === 'fit-dialog'){ closeFit(); return; }
+  const el = e.target.closest ? e.target.closest('[data-action]') : null;
+  if (!el) return;
+  const act = el.dataset.action;
+  const val = el.dataset.value;
+  switch (act){
+    case 'openFit': openFit(); break;
+    case 'closeFit': closeFit(); break;
+    case 'setGrammar':  profile.grammar = val;  saveProfile(); applyProfile(true); announce('Layout: ' + val + '. Nothing you entered was lost.'); break;
+    case 'setContrast': profile.contrast = val; saveProfile(); applyProfile(true); announce('Contrast: ' + val + '.'); break;
+    case 'setRegister': profile.register = val; saveProfile(); applyProfile(true); announce('Language register: ' + val + '. Same facts, different words.'); break;
+    case 'setMotion':   profile.motion = val;   saveProfile(); applyProfile(true); announce('Motion: ' + val + '.'); break;
+    case 'exportProfile': {
+      const t = $('#fit-json');
+      if (t){ t.value = JSON.stringify(profile); copyText(t.value); }
+      const m = $('#fit-json-msg'); if (m) m.textContent = 'Copied. Paste it into any sibling SETU-10 prototype’s Fit dialog.';
+      break;
+    }
+    case 'importProfile': {
+      const t = $('#fit-json'), m = $('#fit-json-msg');
+      try{
+        const v = JSON.parse(t.value);
+        if (!v || typeof v !== 'object' || v.v !== 1) throw new Error('shape');
+        profile = Object.assign({}, PROFILE_DEFAULTS, v);
+        saveProfile(); applyProfile(true);
+        if (m) m.textContent = 'Applied. The page reshaped without losing your place.';
+      }catch(err){
+        if (m) m.textContent = 'Could not read that JSON. It should start {"v":1,… — export it from another SETU-10 prototype and paste the whole block.';
+      }
+      break;
+    }
+    case 'openRosetta': { const p = $('#rosetta-panel'); if (p.hidden) openRosetta(); else closeRosetta(); break; }
+    case 'closeRosetta': closeRosetta(); break;
+    case 'closeRosettaFollow': closeRosetta(); break;
+    case 'rosettaTry': {
+      const inp = $('#rosetta-q');
+      if (inp){ inp.value = el.dataset.q; rosettaPageSearch(el.dataset.q); inp.focus(); }
+      break;
+    }
+    case 'pathPrev': pathIdx = Math.max(0, pathIdx - 1); syncPath(); break;
+    case 'pathNext': pathIdx = Math.min(4, pathIdx + 1); syncPath(); break;
+    case 'toggleNetFail': netFail = el.checked; announce(netFail ? 'Network failure will be simulated on the next submit.' : 'Network back to normal for the demo.'); break;
+    case 'toggleAgents': {
+      agentsOff = el.checked;
+      render(false);
+      announce(agentsOff ? 'Agent verbs off — every path degrades to its manual alternative.' : 'Agent verbs on.');
+      break;
+    }
+    case 'judgeAgents': {
+      agentsOff = (val === 'off');
+      const cb = $('#proto-agents'); if (cb) cb.checked = agentsOff;
+      render(false);
+      announce(agentsOff ? 'Agent layer killed — manual paths shown everywhere.' : 'Agent layer restored.');
+      break;
+    }
+    case 'resetDemo': {
+      clearTimeout(retryTimer);
+      demo = JSON.parse(JSON.stringify(DEMO_DEFAULTS));
+      saveDemo();
+      receiptThermal = false; retryAttempt = 0;
+      syncVerifyAlert(); render(false);
+      announce('Demo state reset. Nothing was ever sent anywhere.');
+      break;
+    }
+    case 'kagazRead': kagazRead(el); break;
+    case 'gotoAis': gotoAis(el.dataset.target); break;
+    case 'noticeRespond': noticeRespond(el.dataset.mode); break;
+    case 'explainField': explainField(el); break;
+    case 'toStep5': toStep5(); break;
+    case 'submitReturn': submitReturn(); break;
+    case 'retryNow': attemptResolve(); break;
+    case 'copyRef': copyText(demo.pendingRef || demo.ref || ''); break;
+    case 'copyRedacted': { const p = $('#redact-pre'); if (p) copyText(p.textContent); break; }
+    case 'everifyOk': {
+      demo.verified = true;
+      chainAdd('EVERIFY_OK ' + (demo.ref || ''));
+      saveDemo(); syncVerifyAlert(); render(false);
+      announce('Verified. This return now counts.');
+      break;
+    }
+    case 'everifyFail': location.hash = '#/failure/everify'; break;
+    case 'proSort': {
+      const k = el.dataset.key;
+      if (proSort.key === k) proSort.dir *= -1; else { proSort.key = k; proSort.dir = 1; }
+      render(false);
+      const btn = document.querySelector('[data-action="proSort"][data-key="' + k + '"]');
+      if (btn) btn.focus();
+      break;
+    }
+    case 'rosettaSelfTest': rosettaSelfTest(); break;
+    case 'printReceipt': window.print(); break;
+    case 'printReceiptFromJudge': location.hash = '#/receipt/preview'; setTimeout(() => window.print(), 350); break;
+    case 'thermalToggle': receiptThermal = !receiptThermal; render(false); announce(receiptThermal ? '58 millimetre thermal layout — cyber-café printer size.' : 'A4 layout.'); break;
+    case 'shareRedacted': shareRedacted(); break;
+  }
+});
+
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (!t) return;
+  if (t.id === 'rosetta-panel-q'){ renderRosettaPanel(t.value); return; }
+  if (t.id === 'rosetta-q'){ rosettaPageSearch(t.value); return; }
+  if (t.id === 'fit-scale' || t.id === 'judge-scale'){
+    profile.textScale = parseFloat(t.value) || 1;
+    saveProfile(); applyProfile(true);
+    return;
+  }
+  if (t.id === 'year-input'){ yearMap(t.value); return; }
+  if (t.id === 'pro-filter'){ proFilterVal = t.value; proApplyFilter(); return; }
+  if (t.dataset && t.dataset.draft){
+    const k = t.dataset.draft;
+    demo.draft[k] = Math.max(0, parseInt(t.value, 10) || 0);
+    saveDemo();
+    const lc = $('#live-compare');
+    if (lc) lc.innerHTML = compareTableHTML(computeBoth(demo.draft));
+    return;
+  }
+  if (t.name === 'regime'){ demo.regime = t.value; saveDemo(); return; }
+});
+
+document.addEventListener('submit', e => {
+  if (e.target.id === 'find-form'){
+    e.preventDefault();
+    runFind(($('#find-input') || {}).value || '');
+    return;
+  }
+  if (e.target.id === 'which-form'){
+    e.preventDefault();
+    const srcs = $$('#which-form input[name="src"]:checked').map(i => i.value);
+    const over50 = (document.querySelector('#which-form input[name="over50"]:checked') || {}).value || 'no';
+    const pres = (document.querySelector('#which-form input[name="presumptive"]:checked') || {}).value || 'na';
+    demo.whichDraft = {};
+    srcs.forEach(s => { demo.whichDraft[s] = true; });
+    saveDemo();
+    const out = $('#which-out');
+    if (out) out.innerHTML = whichResult(srcs, over50, pres);
+    announce('A form suggestion is shown below, with the rule it comes from. It routes; it does not advise.');
+  }
+});
+
+document.addEventListener('keydown', e => {
+  const fit = $('#fit-dialog');
+  if (fit && !fit.hidden){
+    if (e.key === 'Escape'){ e.preventDefault(); closeFit(); return; }
+    if (e.key === 'Tab'){ trapTab(e, fit); }
+    return;
+  }
+  const ros = $('#rosetta-panel');
+  if (e.key === 'Escape' && ros && !ros.hidden){ closeRosetta(); return; }
+  const ae = document.activeElement;
+  const typing = ae && /^(input|textarea|select)$/i.test(ae.tagName);
+  if ((location.hash || '#/').indexOf('#/pro') === 0 && !typing){
+    const rows = $$('#pro-tbody tr[data-row]');
+    if (!rows.length) return;
+    if (e.key === 'j' || e.key === 'k'){
+      e.preventDefault();
+      proRowIdx = e.key === 'j' ? Math.min(rows.length - 1, proRowIdx + 1) : Math.max(0, proRowIdx - 1);
+      rows.forEach(r => r.classList.remove('rowsel'));
+      rows[proRowIdx].classList.add('rowsel');
+      rows[proRowIdx].focus();
+    } else if (e.key === 'o'){
+      const r = rows[proRowIdx];
+      if (r){ const a = r.querySelector('a'); if (a) a.click(); }
+    } else if (e.key === '/'){
+      e.preventDefault();
+      const f = $('#pro-filter'); if (f) f.focus();
+    }
+  }
+});
+
+/* ================================================================
+   BOOT
+   ================================================================ */
+(function boot(){
+  const main = $('#main');
+  HOME_HTML = main ? main.innerHTML : '';
+  applyProfile(false);
+  syncVerifyAlert();
+  const nf = $('#proto-netfail'); if (nf) nf.checked = false;
+  const ag = $('#proto-agents'); if (ag) ag.checked = false;
+  render(false);
+  window.addEventListener('hashchange', () => render(true));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en" data-grammar="card" data-contrast="normal" data-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SETU-10 — Ten independent citizen-service products, one invisible standard</title>
+<meta name="description" content="SETU-10: ten independent reimaginings of Indian government service portals, sharing six behavioural protocols and zero visual identity. Independent UX prototype — not affiliated with any government body.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Anek+Devanagari:wght@400;600&amp;display=swap">
+<style>
+/* ============================================================
+   SETU-10 HUB — deliberately near-monochrome.
+   The ten palettes appear ONLY as swatches inside the tiles;
+   the hub itself is paper, ink and hairline rules. The hub is
+   the specification document, not an eleventh product.
+   ============================================================ */
+
+:root{
+  --paper:   #f5f3ec;
+  --panel:   #fcfbf6;
+  --ink:     #1a1c1f;
+  --ink-2:   #45484d;
+  --ink-3:   #6d7076;
+  --rule:    #d8d4c8;
+  --rule-2:  #afa99a;
+  --text-scale: 1;
+  --sans: 'Archivo', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, 'Courier New', monospace;
+  --deva: 'Anek Devanagari', 'Nirmala UI', 'Mangal', sans-serif;
+  --maxw: 72rem;
+}
+
+html[data-contrast="high"]{
+  --paper:  #ffffff;
+  --panel:  #ffffff;
+  --ink:    #000000;
+  --ink-2:  #141414;
+  --ink-3:  #2e2e2e;
+  --rule:   #6d6d6d;
+  --rule-2: #3a3a3a;
+}
+
+*, *::before, *::after{ box-sizing:border-box; }
+
+html{
+  font-size: calc(100% * var(--text-scale));
+  scroll-behavior: smooth;
+}
+html[data-motion="reduced"]{ scroll-behavior:auto; }
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior:auto; }
+}
+
+body{
+  margin:0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+}
+
+[lang="hi"]{ font-family: var(--deva); }
+
+/* ---- focus ---- */
+:focus-visible{
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 1px;
+}
+
+/* ---- motion guard: the hub barely moves, and only when allowed ---- */
+html[data-motion="full"] a,
+html[data-motion="full"] button{
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after{
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+}
+
+/* ---- skip link ---- */
+.skip{
+  position:absolute; left:-999em; top:auto;
+  background:var(--ink); color:var(--paper);
+  padding:.6rem 1rem; z-index:60;
+  font-family:var(--mono); font-size:.85rem; text-decoration:none;
+}
+.skip:focus{ left:1rem; top:1rem; }
+
+/* ---- provenance banner (first element in body, non-dismissible) ---- */
+.provenance{
+  border-bottom:1px solid var(--rule);
+  background:var(--panel);
+  padding:.55rem 1.25rem;
+  font-family:var(--mono);
+  font-size:.78rem;
+  line-height:1.5;
+  color:var(--ink-2);
+  text-align:center;
+}
+
+/* ---- header ---- */
+header.site{
+  max-width:var(--maxw);
+  margin:0 auto;
+  padding:1.1rem 1.25rem;
+  display:flex; align-items:baseline; justify-content:space-between; gap:1rem;
+  border-bottom:1px solid var(--rule);
+  flex-wrap:wrap;
+}
+.wordmark{
+  font-weight:800; font-size:1.05rem; letter-spacing:.04em;
+  white-space:nowrap;
+}
+.wordmark .bridge{
+  font-family:var(--deva);
+  font-weight:400; font-size:.85rem; color:var(--ink-3);
+  letter-spacing:0; margin-left:.45rem;
+}
+.fit-btn{
+  font-family:var(--mono); font-size:.85rem; font-weight:600;
+  background:var(--panel); color:var(--ink);
+  border:1.5px solid var(--ink);
+  padding:.5rem 1rem;
+  cursor:pointer;
+  min-height:44px; min-width:44px;
+}
+.fit-btn:hover{ background:var(--ink); color:var(--paper); }
+.fit-btn .hindi{ font-family:var(--deva); font-weight:400; color:inherit; opacity:.75; margin-left:.35rem; }
+
+/* ---- shell ---- */
+main{
+  max-width:var(--maxw);
+  margin:0 auto;
+  padding:0 1.25rem 4rem;
+}
+section{ margin-top:3.25rem; }
+
+.kicker{
+  font-family:var(--mono);
+  font-size:.75rem; font-weight:600;
+  letter-spacing:.14em; text-transform:uppercase;
+  color:var(--ink-3);
+  margin:0 0 .4rem;
+}
+
+h1{
+  font-weight:800;
+  font-size:clamp(1.9rem, 4.6vw, 3.1rem);
+  line-height:1.08;
+  letter-spacing:-.015em;
+  margin:2.4rem 0 .8rem;
+  max-width:46rem;
+}
+h1 .sub{
+  display:block;
+  font-weight:500;
+  font-size:clamp(1.05rem, 2.2vw, 1.45rem);
+  color:var(--ink-2);
+  letter-spacing:0;
+  margin-top:.55rem;
+  line-height:1.3;
+}
+h2{
+  font-weight:700;
+  font-size:1.35rem;
+  letter-spacing:-.01em;
+  margin:.1rem 0 .6rem;
+  border-bottom:2px solid var(--ink);
+  padding-bottom:.35rem;
+}
+h3{ font-weight:700; font-size:1.02rem; margin:0; }
+
+.lede{
+  max-width:44rem;
+  font-size:1.02rem;
+  color:var(--ink-2);
+  margin:.2rem 0 0;
+}
+
+/* ---- sample-data treatment (legend + any marked figure) ---- */
+data.sample, [data-sample="true"]{
+  border-bottom:1px dotted var(--ink-3);
+  text-decoration:none;
+  font-variant-numeric: tabular-nums;
+}
+.sample-tagged::after{
+  content:"sample";
+  font-family:var(--mono);
+  font-size:.62rem;
+  letter-spacing:.06em;
+  color:var(--ink-3);
+  border:1px solid var(--rule-2);
+  padding:0 .3em;
+  margin-left:.4em;
+  vertical-align:.15em;
+  white-space:nowrap;
+}
+.legend{
+  font-size:.88rem;
+  color:var(--ink-2);
+  border-left:3px solid var(--rule-2);
+  padding-left:.8rem;
+  max-width:44rem;
+  margin:1.1rem 0 0;
+}
+
+/* ============================================================
+   THE TEN TILES — same markup, three grammars.
+   card: tile grid · rail: dense index rows · path: one per step
+   ============================================================ */
+
+.products{
+  list-style:none; margin:1.4rem 0 0; padding:0;
+}
+.product{
+  background:var(--panel);
+  border:1px solid var(--rule);
+  position:relative;
+}
+.product:hover{ border-color:var(--ink-2); }
+.product:has(.tile-link:focus-visible){
+  outline:3px solid var(--ink);
+  outline-offset:2px;
+}
+
+.p-num{
+  font-family:var(--mono); font-size:.75rem; font-weight:600;
+  color:var(--ink-3); letter-spacing:.1em;
+}
+.p-name{
+  font-weight:800; letter-spacing:.015em; font-size:1.12rem;
+}
+.p-name .hindi{
+  font-family:var(--deva); font-weight:400; font-size:.95em;
+  color:var(--ink-2); margin-left:.3rem;
+}
+.p-name .gloss{
+  font-weight:400; font-style:italic; font-size:.78em;
+  color:var(--ink-3); margin-left:.35rem; letter-spacing:0;
+  white-space:nowrap;
+}
+.tile-link{ color:inherit; text-decoration:none; }
+.tile-link::after{ content:""; position:absolute; inset:0; }
+/* where :has is supported, the whole tile carries the focus ring;
+   elsewhere the link keeps its own visible outline as the fallback */
+@supports selector(:has(a)){
+  .tile-link:focus-visible{ outline:none; }
+}
+.p-service{
+  font-size:.9rem; color:var(--ink-2); margin:.3rem 0 0;
+}
+.p-fp{
+  font-size:.86rem; color:var(--ink); margin:.55rem 0 0;
+}
+.p-fp::before{
+  content:"fingerprint";
+  display:inline-block;
+  font-family:var(--mono); font-size:.62rem; font-weight:600;
+  letter-spacing:.1em; text-transform:uppercase;
+  color:var(--ink-3);
+  margin-right:.5em;
+  border-bottom:none;
+}
+.p-palette{
+  margin:.8rem 0 0;
+  display:flex; align-items:center; gap:.6rem; flex-wrap:wrap;
+}
+.chips{ display:inline-flex; gap:.25rem; }
+.chip{
+  display:inline-block; width:1.05rem; height:1.05rem;
+  background:var(--c, #888);
+  border:1px solid rgba(0,0,0,.35);
+}
+.p-src{
+  font-family:var(--mono); font-size:.68rem; color:var(--ink-3);
+  letter-spacing:.02em;
+}
+
+/* --- card grammar (default) --- */
+html[data-grammar="card"] .products{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(min(21.5rem,100%), 1fr));
+  gap:1rem;
+}
+html[data-grammar="card"] .product{ padding:1.05rem 1.15rem 1.15rem; }
+html[data-grammar="card"] .p-num{ display:block; margin-bottom:.35rem; }
+
+/* --- rail grammar: the hub as a departure-board index --- */
+html[data-grammar="rail"] .products{ border-top:2px solid var(--ink); }
+html[data-grammar="rail"] .product{
+  border:0; border-bottom:1px solid var(--rule);
+  background:transparent;
+  display:grid;
+  grid-template-columns:3.2ch minmax(13rem, 16rem) 1fr auto;
+  gap:.35rem 1.1rem;
+  align-items:baseline;
+  padding:.6rem .35rem;
+}
+html[data-grammar="rail"] .p-name{ font-size:.98rem; }
+html[data-grammar="rail"] .p-name .gloss{ display:none; }
+html[data-grammar="rail"] .p-service{ margin:0; font-size:.85rem; }
+html[data-grammar="rail"] .p-fp{
+  grid-column:3 / 4; margin:0; font-size:.8rem; color:var(--ink-2);
+}
+html[data-grammar="rail"] .p-palette{ grid-column:4; grid-row:1 / span 2; margin:0; align-self:center; }
+html[data-grammar="rail"] .p-src{ display:none; }
+html[data-grammar="rail"] .chip{ width:.8rem; height:.8rem; }
+@media (max-width: 46rem){
+  html[data-grammar="rail"] .product{
+    grid-template-columns:3.2ch 1fr;
+  }
+  html[data-grammar="rail"] .p-service, html[data-grammar="rail"] .p-fp{ grid-column:2; }
+  html[data-grammar="rail"] .p-palette{ grid-column:2; grid-row:auto; margin-top:.3rem; }
+}
+
+/* --- path grammar: one product at a time, large targets --- */
+html[data-grammar="path"] .products{
+  max-width:38rem; margin-left:auto; margin-right:auto;
+  display:flex; flex-direction:column; gap:1.1rem;
+}
+html[data-grammar="path"] .product{ padding:1.5rem 1.5rem 1.6rem; }
+html[data-grammar="path"] .p-num::after{ content:" of 10"; letter-spacing:0; }
+html[data-grammar="path"] .p-name{ font-size:1.35rem; display:block; margin-top:.3rem; }
+html[data-grammar="path"] .p-service{ font-size:1rem; }
+html[data-grammar="path"] .p-fp{ font-size:.95rem; }
+
+/* ============================================================
+   PROTOCOLS
+   ============================================================ */
+.protocols{
+  list-style:none; margin:1.3rem 0 0; padding:0;
+  border-top:2px solid var(--ink);
+}
+.protocols li{
+  display:grid;
+  grid-template-columns:minmax(9.5rem, 12rem) 1fr;
+  gap:1.1rem;
+  padding:.75rem .35rem;
+  border-bottom:1px solid var(--rule);
+  align-items:baseline;
+}
+.protocols .pname{
+  font-family:var(--mono); font-weight:600; font-size:.88rem;
+}
+.protocols .pname a{ color:inherit; text-decoration-thickness:1px; text-underline-offset:3px; }
+.protocols .pdesc{ font-size:.92rem; color:var(--ink-2); margin:0; }
+@media (max-width: 40rem){
+  .protocols li{ grid-template-columns:1fr; gap:.15rem; }
+}
+
+/* ============================================================
+   FIT SECTION + DIALOG
+   ============================================================ */
+.fit-inline{
+  border:1px solid var(--rule); background:var(--panel);
+  padding:1.15rem 1.25rem; max-width:52rem;
+  margin-top:1.2rem;
+}
+.fit-inline p{ margin:.2rem 0 .9rem; max-width:44rem; }
+
+dialog#fitDialog{
+  border:2px solid var(--ink);
+  background:var(--panel);
+  color:var(--ink);
+  padding:0;
+  width:min(34rem, calc(100vw - 2rem));
+  max-height:min(85vh, 60rem);
+}
+dialog#fitDialog::backdrop{ background:rgba(26,28,31,.55); }
+.fit-head{
+  display:flex; justify-content:space-between; align-items:center;
+  padding:.9rem 1.2rem;
+  border-bottom:1px solid var(--rule);
+}
+.fit-head h2{ border:0; margin:0; padding:0; font-size:1.1rem; }
+.fit-body{ padding:1rem 1.2rem 1.4rem; overflow-y:auto; max-height:calc(min(85vh,60rem) - 4rem); }
+.fit-group{ border:0; margin:0 0 1.2rem; padding:0; }
+.fit-group legend, .fit-label{
+  font-family:var(--mono); font-size:.72rem; font-weight:600;
+  letter-spacing:.12em; text-transform:uppercase; color:var(--ink-3);
+  padding:0; margin-bottom:.4rem; display:block;
+}
+.opt-row{ display:flex; gap:.5rem; flex-wrap:wrap; }
+.opt{
+  display:inline-flex; align-items:center; gap:.45rem;
+  border:1px solid var(--rule-2);
+  padding:.45rem .8rem;
+  cursor:pointer;
+  font-size:.92rem;
+  min-height:44px;
+  background:var(--paper);
+}
+.opt:has(input:checked){
+  border-color:var(--ink); background:var(--ink); color:var(--paper);
+}
+.opt:has(input:focus-visible){ outline:3px solid var(--ink); outline-offset:2px; }
+.opt input{ margin:0; }
+.opt .hint{ font-size:.78rem; opacity:.75; }
+.range-row{ display:flex; align-items:center; gap:.9rem; }
+.range-row input[type="range"]{ flex:1; min-height:44px; accent-color:var(--ink); }
+.range-row output{
+  font-family:var(--mono); font-size:.9rem; min-width:4.5ch; text-align:right;
+  font-variant-numeric: tabular-nums;
+}
+.fit-note{ font-size:.85rem; color:var(--ink-2); margin:.2rem 0 1rem; }
+.fit-io textarea{
+  width:100%; font-family:var(--mono); font-size:.78rem;
+  border:1px solid var(--rule-2); background:var(--paper); color:var(--ink);
+  padding:.5rem; min-height:5.2rem; resize:vertical;
+}
+.btn{
+  font-family:var(--mono); font-size:.82rem; font-weight:600;
+  border:1.5px solid var(--ink); background:var(--paper); color:var(--ink);
+  padding:.5rem .9rem; cursor:pointer; min-height:44px;
+}
+.btn:hover{ background:var(--ink); color:var(--paper); }
+.btn-row{ display:flex; gap:.55rem; flex-wrap:wrap; margin-top:.5rem; }
+.btn-quiet{ border-color:var(--rule-2); color:var(--ink-2); }
+.io-msg{ font-size:.85rem; margin:.5rem 0 0; color:var(--ink); max-width:100%; }
+.io-msg.err{ border-left:3px solid var(--ink); padding-left:.6rem; }
+
+/* ============================================================
+   FOR JUDGES
+   ============================================================ */
+.judge-grid{
+  display:grid; gap:1.4rem; margin-top:1.3rem;
+  grid-template-columns:repeat(auto-fit, minmax(min(19rem,100%), 1fr));
+}
+.judge-block h3{
+  font-family:var(--mono); font-size:.8rem; font-weight:600;
+  letter-spacing:.12em; text-transform:uppercase; color:var(--ink-3);
+  margin-bottom:.5rem;
+}
+.judge-block p, .judge-block li{ font-size:.92rem; color:var(--ink-2); }
+.judge-block ul, .judge-block ol{ margin:.3rem 0 0; padding-left:1.2rem; }
+.judge-block li{ margin:.35rem 0; }
+.judge-block li strong{ color:var(--ink); }
+code, kbd{
+  font-family:var(--mono); font-size:.86em;
+  background:var(--panel); border:1px solid var(--rule);
+  padding:.05em .35em;
+}
+html[data-contrast="high"] code, html[data-contrast="high"] kbd{ border-color:var(--rule-2); }
+.fakes{ border-top:2px solid var(--ink); margin-top:1.6rem; padding-top:1rem; max-width:52rem; }
+.fakes h3{ font-size:1.02rem; }
+.fakes ol{ padding-left:1.3rem; margin:.6rem 0 0; }
+.fakes li{ font-size:.92rem; color:var(--ink-2); margin:.5rem 0; }
+.fakes li strong{ color:var(--ink); }
+
+/* ---- footer ---- */
+footer.site{
+  border-top:2px solid var(--ink);
+  margin-top:4rem;
+}
+.foot-inner{
+  max-width:var(--maxw); margin:0 auto;
+  padding:1.6rem 1.25rem 2.6rem;
+  font-size:.85rem; color:var(--ink-2);
+}
+.foot-inner p{ margin:.35rem 0; max-width:60rem; }
+.foot-inner a{ color:var(--ink); text-underline-offset:3px; }
+.foot-mono{ font-family:var(--mono); font-size:.75rem; color:var(--ink-3); }
+
+/* ---- utilities ---- */
+.visually-hidden{
+  position:absolute !important; width:1px; height:1px;
+  margin:-1px; padding:0; border:0;
+  clip:rect(0 0 0 0); clip-path:inset(50%); overflow:hidden; white-space:nowrap;
+}
+
+/* ---- print: the hub prints as a clean one-page index ---- */
+@media print{
+  .fit-btn, .fit-inline .btn, dialog{ display:none !important; }
+  body{ background:#fff; color:#000; }
+  .product{ break-inside:avoid; border-color:#999; }
+  a{ text-decoration:none; color:#000; }
+  .provenance{ border-bottom:1px solid #000; }
+}
+</style>
+</head>
+<body>
+
+<div class="provenance" role="note">
+  Independent UX prototype. Not affiliated with, endorsed by, or connected to any government body. No data is submitted to any official system.
+</div>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site">
+  <p class="wordmark">SETU-10 <span class="bridge" lang="hi">सेतु — the bridge</span></p>
+  <button type="button" class="fit-btn" id="fitOpen" aria-haspopup="dialog" hidden>
+    Fit <span class="hindi" lang="hi">अनुरूप</span>
+  </button>
+</header>
+
+<main id="main">
+
+  <h1>SETU-10
+    <span class="sub">Ten independent citizen-service products, one invisible standard.</span>
+  </h1>
+
+  <p class="lede" id="thesis" data-i18n="thesis">Ten Indian government services, rebuilt as ten independent products: a departure board, a ledger, a case file, a wall planner, a passbook, an annual report, a stopwatch, an anti-portal, a number plate, and paper-and-ink. They share no appearance — only six behavioural contracts (protocols): how a preference travels, how language meets the reader, what an agent may never do, how a receipt proves what happened, how failure is survived, and how the whole thing audits itself.</p>
+
+  <p class="legend">All figures across the ten products are sample data, rendered with this treatment:
+    <data class="sample sample-tagged" data-sample="true" value="1234567">₹12,34,567</data>.
+    Nothing here connects to any official system.</p>
+
+  <!-- ================= PRODUCTS ================= -->
+  <section aria-labelledby="h-products">
+    <p class="kicker">01 — The ten products</p>
+    <h2 id="h-products">Ten products, zero shared pixels</h2>
+    <p class="lede" id="products-intro" data-i18n="products.intro">Each tile opens a complete working prototype, sample data throughout. The palette swatches are the proof: ten products share protocols, not pixels.</p>
+
+    <ul class="products">
+
+      <li class="product">
+        <span class="p-num">01</span>
+        <h3 class="p-name"><a class="tile-link" href="./01-yatra-irctc/index.html">YATRA<span class="hindi" lang="hi"> · यात्रा</span><span class="gloss">the journey</span></a></h3>
+        <p class="p-service">A reimagining of the IRCTC train booking journey.</p>
+        <p class="p-fp">Availability as a chart grid in the idiom of a station departure board — waitlist anxiety, not the search form, is the product.</p>
+        <p class="p-palette">
+          <span class="chips" aria-hidden="true"><span class="chip" style="--c:#16181b"></span><span class="chip" style="--c:#f0ede4"></span><span class="chip" style="--c:#1e7a46"></span><span class="chip" style="--c:#d99a1f"></span><span class="chip" style="--c:#b8862d"></span></span>
+          <span class="p-src">railway signalling · platform boards</span>
+          <span class="visually-hidden">Palette: board black, chalk white, signal green, signal amber, platform ochre.</span>
+        </p>
+      </li>
+
+      <li class="product">
+        <span class="p-num">02</span>
+        <h3 class="p-name"><a class="tile-link" href="./02-hisaab-income-tax/index.html">HISAAB<span class="hindi" lang="hi"> · हिसाब</span><span class="gloss">the reckoning</span></a></h3>
+        <p class="p-service">A reimagining of the Income Tax e-Filing portal.</p>
+        <p class="p-fp">Money in a ruled-ledger idiom with a running balance — and a translator between the 1961 and 2025 tax vocabularies.</p>
+        <p class="p-palette">
+          <span class="chips" aria-hidden="true"><span class="chip" style="--c:#f5efe2"></span><span class="chip" style="--c:#232d3f"></span><span class="chip" style="--c:#a8322e"></span><span class="chip" style="--c:#3f6b50"></span></span>
+          <span class="p-src">ledger paper · ink blue-black</span>
+          <span class="visually-hidden">Palette: warm off-white, ink blue-black, accounting red for amounts owed only, muted green for refunds only.</span>
+        </p>
+      </li>
+
+      <li class="product">
+        <span class="p-num">03</span>
+        <h3 class="p-name"><a class="tile-link" href="./03-sunwai-cpgrams/index.html">SUNWAI<span class="hindi" lang="hi"> · सुनवाई</span><span class="gloss">a hearing</span></a></h3>
+        <p class="p-service">A reimagining of CPGRAMS, the public grievance portal.</p>
+        <p class="p-fp">The grievance as a stamped physical case file with a margin timeline — status is a rubber stamp, not a coloured pill.</p>
+        <p class="p-palette">
+          <span class="chips" aria-hidden="true"><span class="chip" style="--c:#e7d8b7"></span><span class="chip" style="--c:#26313d"></span><span class="chip" style="--c:#5b3a8e"></span><span class="chip" style="--c:#9e2b25"></span></span>
+          <span class="p-src">manila file · rubber-stamp violet</span>
+          <span class="visually-hidden">Palette: manila and buff, ink blue-black, rubber-stamp violet, restrained red for passed deadlines only.</span>
+        </p>
+      </li>
+
+      <li class="product">
+        <span class="p-num">04</span>
+        <h3 class="p-name"><a class="tile-link" href="./04-khata-gst/index.html">KHATA<span class="hindi" lang="hi"> · खाता</span><span class="gloss">the books</span></a></h3>
+        <p class="p-service">A reimagining of the GST portal.</p>
+        <p class="p-fp">A wall-planner calendar as primary navigation, with a red thread marking the three-year time-bar horizon.</p>
+        <p class="p-palette">
+          <span class="chips" aria-hidden="true"><span class="chip" style="--c:#f3eedd"></span><span class="chip" style="--c:#202a36"></span><span class="chip" style="--c:#c07c0a"></span><span class="chip" style="--c:#a02c2c"></span></span>
+          <span class="p-src">office wall planner · bound ledger</span>
+          <span class="visually-hidden">Palette: newsprint cream, printer&rsquo;s blue-black, alert amber, accounting red for money owed only.</span>
+        </p>
+      </li>
+
+      <li class="product">
+        <span class="p-num">05</span>
+        <h3 class="p-name"><a class="tile-link" href="./05-bhavishya-epfo/index.html">BHAVISHYA<span class="hindi" lang="hi"> · भविष्य</span><span class="gloss">the future</span></a></h3>
+        <p class="p-service">A reimagining of the EPFO member portal.</p>
+        <p class="p-fp">The provident fund as a printable passbook, ruled like the real thing — a life story, not a database table.</p>
+        <p class="p-palette">
+          <span class="chips" aria-hidden="true"><span class="chip" style="--c:#f7f1e2"></span><span class="chip" style="--c:#1d3f6e"></span><span class="chip" style="--c:#2e6b46"></span><span class="chip" style="--c:#a13333"></span><span class="chip" style="--c:#b1892f"></span></span>
+          <span class="p-src">savings passbook · institutional blue</span>
+          <span class="visually-hidden">Palette: cream stock, deep institutional blue, green for money in only, red for money out only, a quiet gold for interest.</span>
+        </p>
+      </li>
+
+      <li class="product">
+        <span class="p-num">06</span>
+        <h3 class="p-name"><a class="tile-link" href="./06-vidhi-mca/index.html">VIDHI<span class="hindi" lang="hi"> · विधि</span><span class="gloss">law, method</span></a></h3>
+        <p class="p-service">A reimagining of the MCA21 company filing and lookup portal.</p>
+        <p class="p-fp">Filers and lookers split at the door; the company rendered as a one-page dossier in the idiom of a printed annual report.</p>
+        <p class="p-palette">
+          <span class="chips" aria-hidden="true"><span class="chip" style="--c:#f4f0e8"></span><span class="chip" style="--c:#191919"></span><span class="chip" style="--c:#8e2a25"></span><span class="chip" style="--c:#c07f00"></span></span>
+          <span class="p-src">printed annual report · cockpit grey</span>
+          <span class="visually-hidden">Palette: report stock, ink black, archival red for red flags, alert amber in the filer cockpit.</span>
+        </p>
+      </li>
+
+      <li class="product">
+        <span class="p-num">07</span>
+        <h3 class="p-name"><a class="tile-link" href="./07-pehla-ghanta-cybercrime/index.html">PEHLA GHANTA<span class="hindi" lang="hi"> · पहला घंटा</span><span class="gloss">the first hour</span></a></h3>
+        <p class="p-service">A reimagining of the National Cyber Crime Reporting Portal and the 1930 helpline journey.</p>
+        <p class="p-fp">The interface is a stopwatch — zero navigation until the emergency branch resolves. Amber, never blood red.</p>
+        <p class="p-palette">
+          <span class="chips" aria-hidden="true"><span class="chip" style="--c:#232b36"></span><span class="chip" style="--c:#f3efe6"></span><span class="chip" style="--c:#e09f3e"></span></span>
+          <span class="p-src">control room at night · one amber</span>
+          <span class="visually-hidden">Palette: deep blue-grey, warm off-white, one amber accent. Deliberately no red.</span>
+        </p>
+      </li>
+
+      <li class="product">
+        <span class="p-num">08</span>
+        <h3 class="p-name"><a class="tile-link" href="./08-ek-umang/index.html">EK<span class="hindi" lang="hi"> · एक</span><span class="gloss">one</span></a></h3>
+        <p class="p-service">A reimagining of UMANG, the all-of-government services app.</p>
+        <p class="p-fp">A product with almost no home page: one input, three recent tasks, nothing else. Government by intent, not by ministry.</p>
+        <p class="p-palette">
+          <span class="chips" aria-hidden="true"><span class="chip" style="--c:#fafafa"></span><span class="chip" style="--c:#1a1d20"></span><span class="chip" style="--c:#9a9ea3"></span><span class="chip" style="--c:#0e5fd8"></span></span>
+          <span class="p-src">near-monochrome · one accent</span>
+          <span class="visually-hidden">Palette: near-monochrome greys with a single blue accent for input focus. The restraint is the design.</span>
+        </p>
+      </li>
+
+      <li class="product">
+        <span class="p-num">09</span>
+        <h3 class="p-name"><a class="tile-link" href="./09-sarathi-parivahan/index.html">SARATHI<span class="hindi" lang="hi"> · सारथी</span><span class="gloss">the charioteer</span></a></h3>
+        <p class="p-service">A reimagining of Parivahan Sewa — licences, vehicles, challans.</p>
+        <p class="p-fp">The number plate as an input control: state-code-aware, dimensionally modelled on the real plate, fillable without instruction.</p>
+        <p class="p-palette">
+          <span class="chips" aria-hidden="true"><span class="chip" style="--c:#f2c221"></span><span class="chip" style="--c:#131313"></span><span class="chip" style="--c:#f2f2ec"></span><span class="chip" style="--c:#1e6e43"></span></span>
+          <span class="p-src">road furniture · number plates</span>
+          <span class="visually-hidden">Palette: commercial-plate yellow and black, private-plate white, highway-sign green.</span>
+        </p>
+      </li>
+
+      <li class="product">
+        <span class="p-num">10</span>
+        <h3 class="p-name"><a class="tile-link" href="./10-jaankari-rti/index.html">JAANKARI<span class="hindi" lang="hi"> · जानकारी</span><span class="gloss">knowing</span></a></h3>
+        <p class="p-service">A reimagining of RTI Online, for Central Government public authorities.</p>
+        <p class="p-fp">Paper and ink: status as a rubber stamp, a ticking statutory clock, and a jurisdiction gate that prevents the commonest failure.</p>
+        <p class="p-palette">
+          <span class="chips" aria-hidden="true"><span class="chip" style="--c:#e9dcc0"></span><span class="chip" style="--c:#1e3a5f"></span><span class="chip" style="--c:#6b3fa0"></span><span class="chip" style="--c:#9c2f2a"></span></span>
+          <span class="p-src">paper and ink · stamp violet</span>
+          <span class="visually-hidden">Palette: manila paper, ink blue, rubber-stamp violet, restrained red for a passed statutory deadline only.</span>
+        </p>
+      </li>
+
+    </ul>
+  </section>
+
+  <!-- ================= PROTOCOLS ================= -->
+  <section aria-labelledby="h-protocols">
+    <p class="kicker">02 — The six protocols</p>
+    <h2 id="h-protocols">The invisible standard</h2>
+    <p class="lede" id="protocols-intro" data-i18n="protocols.intro">Small behavioural contracts, not a design system. If two products started looking alike because of a protocol, the protocol was too big.</p>
+
+    <ul class="protocols">
+      <li>
+        <span class="pname"><a href="./protocols/nagrik-profile/SPEC.md">nagrik-profile</a></span>
+        <p class="pdesc">The portable preference passport — layout grammar, register, text scale, contrast, motion — set once in any product and honoured by all ten.</p>
+      </li>
+      <li>
+        <span class="pname"><a href="./protocols/bhasha/SPEC.md">bhasha</a></span>
+        <p class="pdesc">Language, script and register are independent dials, and a legal term is glossed in plain words, never translated away.</p>
+      </li>
+      <li>
+        <span class="pname"><a href="./protocols/sahaay/SPEC.md">sahaay</a></span>
+        <p class="pdesc">Agents appear as verbs with provenance chips, never as a chat personality — and every agent path degrades to a working manual path.</p>
+      </li>
+      <li>
+        <span class="pname"><a href="./protocols/pramaan/SPEC.md">pramaan</a></span>
+        <p class="pdesc">Every consequential action produces a receipt: what happened, what did <em>not</em> happen, the reference, what comes next, and who to chase.</p>
+      </li>
+      <li>
+        <span class="pname"><a href="./protocols/dhairya/SPEC.md">dhairya</a></span>
+        <p class="pdesc">Three-state truth — not-submitted, uncertain, confirmed — with the idempotency key generated client-side and shown before anything is sent.</p>
+      </li>
+      <li>
+        <span class="pname"><a href="./protocols/darpan/SPEC.md">darpan</a></span>
+        <p class="pdesc">The self-audit harness: accessibility gates, persona suite, fabrication scan and anti-slop lint — no number, no ship.</p>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ================= FIT ================= -->
+  <section aria-labelledby="h-fit">
+    <p class="kicker">03 — One key, ten products</p>
+    <h2 id="h-fit">Fit <span lang="hi">(अनुरूप)</span></h2>
+
+    <div class="fit-inline">
+      <p id="fit-explain" data-i18n="fit.explain">One preference reshapes all ten products: everything set in Fit is stored under the localStorage key <code>nagrik.v1</code> in this browser. All ten products read the same key on the same origin, so a text size or language register chosen here reshapes YATRA, HISAAB and the rest the moment they open.</p>
+      <button type="button" class="btn" id="fitOpen2" aria-haspopup="dialog" hidden>Open Fit</button>
+      <noscript><p class="fit-note">Fit needs JavaScript. Without it, every page still reads correctly at browser-default settings, and your browser&rsquo;s own zoom and contrast controls apply.</p></noscript>
+    </div>
+  </section>
+
+  <!-- ================= FOR JUDGES ================= -->
+  <section aria-labelledby="h-judges" id="judge-section" tabindex="-1">
+    <p class="kicker">04 — For judges</p>
+    <h2 id="h-judges">Run it, audit it, distrust it correctly</h2>
+
+    <div class="judge-grid">
+      <div class="judge-block">
+        <h3>How to run</h3>
+        <p id="judges-run" data-i18n="judges.run">No build step, no server, no network needed. Open any <code>index.html</code> straight from disk, or serve the repo root with <code>npx serve .</code> — hash routes work either way.</p>
+        <ul>
+          <li>This page links every product; each product footer links back here.</li>
+          <li>Every product ships a <code>#/judge</code> route — a 90-second reviewer walkthrough with live toggles: grammar, register, text scale, agent layer off, receipt print view.</li>
+          <li>Try the portability demo: set text size or register in Fit above, then open any product.</li>
+        </ul>
+      </div>
+
+      <div class="judge-block">
+        <h3>Where to look</h3>
+        <ul>
+          <li><code>CONVENTIONS.md</code> — the build contract every product follows.</li>
+          <li><code>docs/00-FOUNDATION.md</code> — the inherited constitution: protocols, anti-slop bans, the 26 failure states, Indian format rules.</li>
+          <li><code>docs/01-IRCTC.md … docs/10-RTI.md</code> — the authoritative per-product specs.</li>
+          <li><code>NN-*/docs/fingerprint.md</code> — each product&rsquo;s one deliberate, unusual decision, with reasoning.</li>
+          <li><code>NN-*/research/evidence.md</code> — per-product evidence ledgers with confidence tiers and review-by dates.</li>
+          <li><code>tools/</code> — the intended homes of <code>fabrication-scan</code>, <code>anti-slop-lint</code> and <code>persona-harness</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="fakes">
+      <h3>What this prototype fakes — the honest list</h3>
+      <ol>
+        <li><strong>No backend, no government connection.</strong> Nothing is submitted anywhere. Submission demos are client-side simulations with designed not-submitted, uncertain and confirmed states.</li>
+        <li><strong>Every figure is sample data.</strong> This build did not fetch live portals. Each evidence ledger row is ASSUMED tier with a review-by date, so every fee, deadline, status, balance and reference number in the UI is illustrative, marked with the dotted sample treatment.</li>
+        <li><strong>Agent verbs are deterministic scripts.</strong> &ldquo;Explain this field&rdquo; and &ldquo;Check my draft&rdquo; run canned, rule-based analysis of the sample data — no live model, no network call.</li>
+        <li><strong>Identity, OTP and payment are staged.</strong> Nothing verifies who you are; nothing moves money; failure states are demonstrated with a simulate-network-failure toggle.</li>
+        <li><strong>Translation is hand-written.</strong> The three registers and the Hindi glosses are authored strings, not a live Bhashini pipeline.</li>
+        <li><strong>The audit harness is a stated target.</strong> The gates in <code>docs/00-FOUNDATION.md</code> §15 were applied by hand in this snapshot; the <code>tools/</code> folders are placeholders, not CI.</li>
+        <li><strong>Preference portability is same-origin only.</strong> <code>nagrik.v1</code> travels across the ten products in one browser; the cross-device QR round-trip is demonstrated as JSON export and import.</li>
+      </ol>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="foot-inner">
+    <p>Independent UX prototype. Not affiliated with, endorsed by, or connected to any government body. No data is submitted to any official system.</p>
+    <p>All figures across the ten products are sample data. Service names are used nominatively, to identify accurately which service is being reimagined.</p>
+    <p class="foot-mono">hub fingerprint — the hub demonstrates nagrik-profile on itself: the same ten tiles re-render as a dense index (rail), a tile grid (card) or one-per-step (path), while the page stays monochrome and the ten palettes appear only as swatches.</p>
+    <p class="foot-mono"><a href="#judge-section">For judges</a> · <a href="./CONVENTIONS.md">CONVENTIONS.md</a> · <a href="./docs/00-FOUNDATION.md">00-FOUNDATION.md</a> · <a href="./README.md">README.md</a></p>
+  </div>
+</footer>
+
+<!-- ================= FIT DIALOG ================= -->
+<dialog id="fitDialog" aria-labelledby="fitTitle">
+  <div class="fit-head">
+    <h2 id="fitTitle">Fit <span lang="hi">अनुरूप</span></h2>
+    <button type="button" class="btn btn-quiet" id="fitClose">Close</button>
+  </div>
+  <div class="fit-body">
+    <p class="fit-note">Saved on this device only, as <code>nagrik.v1</code>. Every SETU-10 product on this origin reads the same key. Nothing is sent anywhere.</p>
+
+    <fieldset class="fit-group">
+      <legend>Layout</legend>
+      <div class="opt-row" id="grammarRow">
+        <label class="opt"><input type="radio" name="grammar" value="rail"> rail <span class="hint">dense index</span></label>
+        <label class="opt"><input type="radio" name="grammar" value="card"> card <span class="hint">tiles</span></label>
+        <label class="opt"><input type="radio" name="grammar" value="path"> path <span class="hint">one at a time</span></label>
+      </div>
+    </fieldset>
+
+    <div class="fit-group">
+      <label class="fit-label" for="textScale">Text size</label>
+      <div class="range-row">
+        <input type="range" id="textScale" min="0.85" max="1.6" step="0.05" value="1"
+               aria-describedby="scaleOut">
+        <output id="scaleOut" for="textScale">1.00×</output>
+      </div>
+    </div>
+
+    <fieldset class="fit-group">
+      <legend>Contrast</legend>
+      <div class="opt-row">
+        <label class="opt"><input type="radio" name="contrast" value="normal"> normal</label>
+        <label class="opt"><input type="radio" name="contrast" value="high"> high</label>
+      </div>
+    </fieldset>
+
+    <fieldset class="fit-group">
+      <legend>Language register</legend>
+      <div class="opt-row">
+        <label class="opt"><input type="radio" name="register" value="saral"> saral <span class="hint">plain words</span></label>
+        <label class="opt"><input type="radio" name="register" value="standard"> standard <span class="hint">plain + official term</span></label>
+        <label class="opt"><input type="radio" name="register" value="adhikarik"> adhikarik <span class="hint">exact terminology</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="fit-group">
+      <legend>Motion</legend>
+      <div class="opt-row">
+        <label class="opt"><input type="radio" name="motion" value="full"> full</label>
+        <label class="opt"><input type="radio" name="motion" value="reduced"> reduced</label>
+      </div>
+    </fieldset>
+
+    <div class="fit-group fit-io">
+      <label class="fit-label" for="exportBox">Export — your profile as JSON</label>
+      <textarea id="exportBox" readonly spellcheck="false" aria-describedby="ioMsg"></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn" id="copyBtn">Copy JSON</button>
+        <button type="button" class="btn" id="downloadBtn">Download JSON</button>
+      </div>
+    </div>
+
+    <div class="fit-group fit-io">
+      <label class="fit-label" for="importBox">Import — paste a profile</label>
+      <textarea id="importBox" spellcheck="false" placeholder='{"v":1,"grammar":"card","register":"standard","lang":"en","script":"roman","textScale":1,"contrast":"normal","motion":"full"}' aria-describedby="ioMsg"></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn" id="importBtn">Apply imported profile</button>
+        <button type="button" class="btn btn-quiet" id="resetBtn">Clear preferences on this device</button>
+      </div>
+      <p class="io-msg" id="ioMsg"></p>
+    </div>
+  </div>
+</dialog>
+
+<p class="visually-hidden" role="status" aria-live="polite" id="live"></p>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ==========================================================
+     nagrik-profile (protocol) — hub implementation.
+     One localStorage key, nagrik.v1, shared by all ten products
+     on the same origin. The hub reads it, writes it, exports it,
+     imports it — and demonstrates the grammar dial on itself.
+     ========================================================== */
+
+  var KEY = 'nagrik.v1';
+  var GRAMMARS  = ['rail', 'card', 'path'];
+  var REGISTERS = ['saral', 'standard', 'adhikarik'];
+  var CONTRASTS = ['normal', 'high'];
+  var MOTIONS   = ['full', 'reduced'];
+
+  /* ---- register strings: the hub's key strings in three registers ---- */
+  var I18N = {
+    'thesis': {
+      saral: 'Ten government services, each built again from the start. Each one looks different — a train board, an account book, a case file, a calendar, a passbook, a company report, a stopwatch, a single search box, a number plate, and plain paper. All ten follow the same six quiet rules: your settings travel with you, the words meet you where you are, computer helpers only prepare and you decide, every action leaves proof, a failure never eats your work, and everything gets checked.',
+      standard: 'Ten Indian government services, rebuilt as ten independent products: a departure board, a ledger, a case file, a wall planner, a passbook, an annual report, a stopwatch, an anti-portal, a number plate, and paper-and-ink. They share no appearance — only six behavioural contracts (protocols): how a preference travels, how language meets the reader, what an agent may never do, how a receipt proves what happened, how failure is survived, and how the whole thing audits itself.',
+      adhikarik: 'Ten independent citizen-service products implementing the six SETU protocols — nagrik-profile, bhasha, sahaay, pramaan, dhairya, darpan — with zero shared visual identity, per docs/00-FOUNDATION.md and CONVENTIONS.md. Success metric: measured reduction in steps and seconds for each service’s top tasks against a hand-counted baseline, under the fifteen gates of the darpan harness.'
+    },
+    'products.intro': {
+      saral: 'Tap any tile to open that product. Every number inside is sample data. The ten look nothing alike — that is on purpose.',
+      standard: 'Each tile opens a complete working prototype, sample data throughout. The palette swatches are the proof: ten products share protocols, not pixels.',
+      adhikarik: 'Entry points to the ten product folders. All figures render under the data-sample treatment per CONVENTIONS.md §3; each palette derives from the physical referent named in that product’s DESIGN DIRECTION.'
+    },
+    'protocols.intro': {
+      saral: 'Six small shared rules. They say how the products must behave — never how they must look.',
+      standard: 'Small behavioural contracts, not a design system. If two products started looking alike because of a protocol, the protocol was too big.',
+      adhikarik: 'Normative behavioural contracts with reference specifications under protocols/. Implementations fork the code freely; the behaviour is binding. Convergence of appearance is treated as a protocol defect.'
+    },
+    'fit.explain': {
+      saral: 'Set it once here and all ten products follow — the same text size, the same kind of language, the same contrast. It is saved only on this device, under one key that every product reads. Nothing is sent anywhere.',
+      standard: 'One preference reshapes all ten products: everything set in Fit is stored under the localStorage key nagrik.v1 in this browser. All ten products read the same key on the same origin, so a text size or language register chosen here reshapes YATRA, HISAAB and the rest the moment they open.',
+      adhikarik: 'Preferences persist to localStorage key nagrik.v1 as {v:1, grammar, register, lang, script, textScale, contrast, motion} per protocol nagrik-profile. All ten products on this origin read the key on load and apply it via data-grammar, data-contrast, data-motion and --text-scale. Stored locally; never transmitted.'
+    },
+    'judges.run': {
+      saral: 'Nothing to install. Open any index.html file in a browser and it works — even with no internet.',
+      standard: 'No build step, no server, no network needed. Open any index.html straight from disk, or serve the repo root with npx serve . — hash routes work either way.',
+      adhikarik: 'Static delivery: file:// or npx serve . at repo root. All asset paths are relative; routing is fragment-based (#/…), so deep links and the browser back button work with zero server.'
+    }
+  };
+
+  /* ---- defaults honour platform signals ---- */
+  function mq(q) {
+    try { return window.matchMedia && window.matchMedia(q).matches; }
+    catch (e) { return false; }
+  }
+
+  function defaults() {
+    return {
+      v: 1,
+      grammar: 'card',
+      register: 'standard',
+      lang: 'en',
+      script: 'roman',
+      textScale: 1,
+      contrast: mq('(prefers-contrast: more)') ? 'high' : 'normal',
+      motion: mq('(prefers-reduced-motion: reduce)') ? 'reduced' : 'full'
+    };
+  }
+
+  function clampScale(n) {
+    n = Number(n);
+    if (!isFinite(n)) { return 1; }
+    return Math.min(1.6, Math.max(0.85, Math.round(n * 100) / 100));
+  }
+
+  function sanitise(raw) {
+    var d = defaults();
+    var p = (raw && typeof raw === 'object') ? raw : {};
+    var out = {};
+    /* preserve fields other products own (declined offers, issued, etc.) */
+    for (var k in p) {
+      if (Object.prototype.hasOwnProperty.call(p, k)) { out[k] = p[k]; }
+    }
+    out.v = 1;
+    out.grammar   = GRAMMARS.indexOf(p.grammar) > -1 ? p.grammar : d.grammar;
+    out.register  = REGISTERS.indexOf(p.register) > -1 ? p.register : d.register;
+    out.contrast  = CONTRASTS.indexOf(p.contrast) > -1 ? p.contrast : d.contrast;
+    out.motion    = MOTIONS.indexOf(p.motion) > -1 ? p.motion : d.motion;
+    out.textScale = clampScale(p.textScale !== undefined ? p.textScale : d.textScale);
+    out.lang      = typeof p.lang === 'string' && p.lang ? p.lang : d.lang;
+    out.script    = typeof p.script === 'string' && p.script ? p.script : d.script;
+    return out;
+  }
+
+  function load() {
+    var raw = null;
+    try { raw = window.localStorage.getItem(KEY); } catch (e) { /* storage unavailable */ }
+    if (!raw) { return sanitise(null); }
+    try { return sanitise(JSON.parse(raw)); }
+    catch (e) { return sanitise(null); }
+  }
+
+  function save(p) {
+    try { window.localStorage.setItem(KEY, JSON.stringify(p)); }
+    catch (e) { /* private mode or blocked storage: apply without persisting */ }
+  }
+
+  var profile = load();
+
+  /* ---- apply: attributes on <html>, custom property, strings ---- */
+  var root = document.documentElement;
+  var live = document.getElementById('live');
+
+  function announce(msg) {
+    if (live) { live.textContent = msg; }
+  }
+
+  function applyStrings(register) {
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < nodes.length; i++) {
+      var key = nodes[i].getAttribute('data-i18n');
+      if (I18N[key] && I18N[key][register]) {
+        nodes[i].textContent = I18N[key][register];
+      }
+    }
+  }
+
+  function apply(p, opts) {
+    root.setAttribute('data-grammar', p.grammar);
+    root.setAttribute('data-contrast', p.contrast);
+    root.setAttribute('data-motion', p.motion);
+    root.style.setProperty('--text-scale', String(p.textScale));
+    applyStrings(p.register);
+    if (!opts || !opts.silent) { refreshDialog(p); }
+  }
+
+  /* ==========================================================
+     Fit dialog — native <dialog>, focus restored on close
+     ========================================================== */
+  var dialog    = document.getElementById('fitDialog');
+  var openBtn   = document.getElementById('fitOpen');
+  var openBtn2  = document.getElementById('fitOpen2');
+  var closeBtn  = document.getElementById('fitClose');
+  var scale     = document.getElementById('textScale');
+  var scaleOut  = document.getElementById('scaleOut');
+  var exportBox = document.getElementById('exportBox');
+  var importBox = document.getElementById('importBox');
+  var ioMsg     = document.getElementById('ioMsg');
+  var lastFocus = null;
+
+  function setRadio(name, value) {
+    var el = dialog.querySelector('input[name="' + name + '"][value="' + value + '"]');
+    if (el) { el.checked = true; }
+  }
+
+  function refreshDialog(p) {
+    if (!dialog) { return; }
+    setRadio('grammar', p.grammar);
+    setRadio('contrast', p.contrast);
+    setRadio('register', p.register);
+    setRadio('motion', p.motion);
+    if (scale) {
+      scale.value = String(p.textScale);
+      scaleOut.textContent = p.textScale.toFixed(2) + '×';
+    }
+    if (exportBox) { exportBox.value = JSON.stringify(p, null, 1); }
+  }
+
+  function openDialog(fromBtn) {
+    lastFocus = fromBtn || document.activeElement;
+    refreshDialog(profile);
+    setIoMsg('', false);
+    if (typeof dialog.showModal === 'function') {
+      dialog.showModal();
+    } else {
+      dialog.setAttribute('open', 'open'); /* very old engines */
+    }
+    var first = dialog.querySelector('input[name="grammar"]:checked') || closeBtn;
+    if (first) { first.focus(); }
+  }
+
+  function closeDialog() {
+    if (dialog.open) { dialog.close(); }
+  }
+
+  if (openBtn) {
+    openBtn.hidden = false;
+    openBtn.addEventListener('click', function () { openDialog(openBtn); });
+  }
+  if (openBtn2) {
+    openBtn2.hidden = false;
+    openBtn2.addEventListener('click', function () { openDialog(openBtn2); });
+  }
+  if (closeBtn) { closeBtn.addEventListener('click', closeDialog); }
+  if (dialog) {
+    dialog.addEventListener('close', function () {
+      if (lastFocus && typeof lastFocus.focus === 'function') { lastFocus.focus(); }
+    });
+    /* click on backdrop closes */
+    dialog.addEventListener('click', function (ev) {
+      if (ev.target === dialog) { closeDialog(); }
+    });
+  }
+
+  /* ---- controls ---- */
+  function update(part, announcement) {
+    var next = sanitise(Object.assign({}, profile, part));
+    profile = next;
+    save(profile);
+    apply(profile);
+    if (announcement) { announce(announcement); }
+  }
+
+  dialog.addEventListener('change', function (ev) {
+    var t = ev.target;
+    if (!t || !t.name) { return; }
+    if (t.name === 'grammar' && t.checked) {
+      update({ grammar: t.value }, 'Layout: ' + t.value);
+    } else if (t.name === 'contrast' && t.checked) {
+      update({ contrast: t.value }, 'Contrast: ' + t.value);
+    } else if (t.name === 'register' && t.checked) {
+      update({ register: t.value }, 'Language register: ' + t.value);
+    } else if (t.name === 'motion' && t.checked) {
+      update({ motion: t.value }, 'Motion: ' + t.value);
+    }
+  });
+
+  if (scale) {
+    scale.addEventListener('input', function () {
+      var v = clampScale(scale.value);
+      scaleOut.textContent = v.toFixed(2) + '×';
+      update({ textScale: v });
+    });
+    scale.addEventListener('change', function () {
+      announce('Text size ' + profile.textScale.toFixed(2) + ' times');
+    });
+  }
+
+  /* ---- export / import ---- */
+  function setIoMsg(text, isError) {
+    if (!ioMsg) { return; }
+    ioMsg.textContent = text;
+    ioMsg.className = 'io-msg' + (isError ? ' err' : '');
+  }
+
+  document.getElementById('copyBtn').addEventListener('click', function () {
+    var json = JSON.stringify(profile);
+    function fallback() {
+      exportBox.focus();
+      exportBox.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      setIoMsg(ok ? 'Copied to clipboard.' : 'Copy blocked by the browser — the JSON above is selected; press Ctrl+C (Cmd+C on Mac) to copy it.', !ok);
+      announce(ok ? 'Profile copied' : 'Copy blocked; JSON selected for manual copy');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(json).then(function () {
+        setIoMsg('Copied to clipboard.', false);
+        announce('Profile copied');
+      }, fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  document.getElementById('downloadBtn').addEventListener('click', function () {
+    try {
+      var blob = new Blob([JSON.stringify(profile, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'nagrik-profile.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      setIoMsg('Downloaded as nagrik-profile.json.', false);
+      announce('Profile downloaded');
+    } catch (e) {
+      setIoMsg('Download blocked by the browser — use Copy JSON instead and save it as a .json file.', true);
+    }
+  });
+
+  document.getElementById('importBtn').addEventListener('click', function () {
+    var text = (importBox.value || '').trim();
+    if (!text) {
+      setIoMsg('The import box is empty. Paste the JSON produced by Export on any SETU-10 product — it starts with { and contains "v": 1.', true);
+      importBox.focus();
+      return;
+    }
+    var parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch (e) {
+      setIoMsg('That is not valid JSON, so it cannot be read. Paste the exact text produced by Export. Example: {"v":1,"grammar":"card","register":"standard","lang":"en","script":"roman","textScale":1,"contrast":"normal","motion":"full"}', true);
+      importBox.focus();
+      return;
+    }
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+      setIoMsg('The JSON parsed, but it is not a profile object. A profile is a single object with fields like "grammar" and "textScale" — see the Export box above for the shape.', true);
+      importBox.focus();
+      return;
+    }
+    profile = sanitise(parsed);
+    save(profile);
+    apply(profile);
+    importBox.value = '';
+    setIoMsg('Profile imported and applied. Unknown values fell back to safe defaults.', false);
+    announce('Preferences imported and applied');
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', function () {
+    try { window.localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+    profile = sanitise(null);
+    apply(profile);
+    setIoMsg('Preferences cleared from this device. Defaults restored.', false);
+    announce('Preferences cleared; defaults restored');
+  });
+
+  /* ==========================================================
+     #/judge — the hub's reviewer anchor, matching the products'
+     hash-route convention so deep links work from file://
+     ========================================================== */
+  function routeJudge() {
+    if (window.location.hash === '#/judge') {
+      var sec = document.getElementById('judge-section');
+      if (sec) {
+        sec.scrollIntoView();
+        sec.focus();
+      }
+    }
+  }
+  window.addEventListener('hashchange', routeJudge);
+
+  /* ---- boot ---- */
+  apply(profile, { silent: false });
+  routeJudge();
+})();
+</script>
+
+</body>
+</html>

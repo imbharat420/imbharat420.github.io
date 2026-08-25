@@ -1,0 +1,24 @@
+{
+  "name": "setu-10",
+  "private": true,
+  "version": "1.0.0",
+  "description": "SETU-10 — ten independent reimaginings of Indian government service websites on six shared protocols. Zero-build static HTML; the tools below are the enforcement gates.",
+  "type": "commonjs",
+  "//": [
+    "SERVE NOTE: nothing here needs a server or an install. Open any",
+    "product's index.html directly from file:// — all paths are relative",
+    "and routing is hash-only. To serve the whole hub instead, run",
+    "`npx serve .` (or `python -m http.server`) from this folder.",
+    "",
+    "type=commonjs pins the protocol reference implementations as CJS for",
+    "require()-based tests; tools/ overrides itself to ESM via its own",
+    "package.json. Zero dependencies anywhere, by design."
+  ],
+  "scripts": {
+    "scan:facts": "node tools/fabrication-scan/scan.js",
+    "lint:slop": "node tools/anti-slop-lint/lint.js",
+    "personas": "node tools/persona-harness/personas.js",
+    "gates": "node tools/fabrication-scan/scan.js && node tools/anti-slop-lint/lint.js",
+    "serve": "npx serve ."
+  }
+}

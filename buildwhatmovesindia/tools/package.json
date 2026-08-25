@@ -1,0 +1,6 @@
+{
+  "name": "setu-10-tools",
+  "private": true,
+  "type": "module",
+  "//": "Pins the tools subtree as ES modules (they use import/export). The repo root is CommonJS for the protocol reference implementations."
+}

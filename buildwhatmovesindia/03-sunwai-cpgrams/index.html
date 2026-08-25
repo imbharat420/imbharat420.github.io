@@ -1,0 +1,2924 @@
+<!DOCTYPE html>
+<html lang="en" data-grammar="card" data-contrast="normal" data-motion="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SUNWAI · सुनवाई — a grievance is a case with a clock (independent UX prototype)</title>
+<meta name="description" content="Independent UX prototype reimagining the CPGRAMS grievance journey: an eligibility gate before filing, a visible escalation ladder, a Disposal Decoder, and a case file that prints. Not affiliated with any government body.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ================================================================
+   SUNWAI — the case file. Manila & buff paper, ink blue-black,
+   rubber-stamp violet, restrained red only for a passed deadline.
+   Fingerprint: the case is a physical file. Status is a stamp.
+   ================================================================ */
+:root{
+  --paper:#ece2c8;          /* the desk / folder buff */
+  --paper2:#f3ecd9;         /* lighter leaf */
+  --sheet:#faf6ea;          /* the page itself */
+  --ink:#20283a;            /* fountain-pen blue-black */
+  --ink-soft:#4c5468;
+  --line:#c8bb98;           /* ruled hairline */
+  --line-strong:#9d8f68;
+  --stamp:#5a3c96;          /* rubber-stamp violet */
+  --stamp-soft:#efe8f6;
+  --red:#a12c20;            /* ONLY for a passed deadline */
+  --red-soft:#f6e7e4;
+  --okink:#2e5f46;          /* records/receiving ink-green, used with text+icon */
+  --ok-soft:#e7efe7;
+  --ochre:#7a5a10;          /* draft-verify chip */
+  --ochre-soft:#f4ecd6;
+  --serif:'Spectral', Georgia, 'Times New Roman', 'Noto Serif', serif;
+  --mono:'Courier Prime','Courier New','Nirmala UI Mono',monospace;
+  --text-scale:1;
+  --focus:#5a3c96;
+}
+html[data-contrast="high"]{
+  --paper:#ffffff; --paper2:#ffffff; --sheet:#ffffff;
+  --ink:#000000; --ink-soft:#1a1a1a;
+  --line:#000000; --line-strong:#000000;
+  --stamp:#3c1e7e; --stamp-soft:#ffffff;
+  --red:#8a0f06; --red-soft:#ffffff;
+  --okink:#0c3d24; --ok-soft:#ffffff;
+  --ochre:#5a3f00; --ochre-soft:#ffffff;
+  --focus:#000000;
+}
+*{box-sizing:border-box}
+html{font-size:calc(100% * var(--text-scale))}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--serif); line-height:1.65;
+  -webkit-text-size-adjust:100%;
+}
+html[data-motion="reduced"] *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+
+/* ---------- provenance banner ---------- */
+.prov{
+  background:var(--ink); color:var(--paper2);
+  font-family:var(--mono); font-size:.78rem; letter-spacing:.02em;
+  padding:.55rem 1rem; text-align:center; line-height:1.5;
+}
+.prov strong{font-weight:700}
+.legend{
+  background:var(--paper2); border-bottom:1px solid var(--line);
+  font-size:.8rem; text-align:center; padding:.35rem 1rem; color:var(--ink-soft);
+}
+.legend .sample{white-space:nowrap}
+
+/* ---------- sample-data treatment ---------- */
+.sample, [data-sample="true"]{border-bottom:1px dotted var(--stamp)}
+.sample{cursor:help}
+.sample-tag::after{
+  content:"sample"; font-family:var(--mono); font-size:.62em;
+  color:var(--stamp); vertical-align:super; margin-left:.25em; letter-spacing:.08em;
+}
+
+/* ---------- skip link ---------- */
+.skip{
+  position:absolute; left:-999px; top:0; background:var(--ink); color:var(--paper2);
+  padding:.6rem 1rem; z-index:60; font-family:var(--mono);
+}
+.skip:focus{left:.5rem; top:.5rem}
+
+/* ---------- header ---------- */
+header.top{
+  background:var(--paper2); border-bottom:3px double var(--ink);
+  padding:.7rem 1rem .55rem;
+}
+.top-inner{max-width:66rem; margin:0 auto; display:flex; flex-wrap:wrap; align-items:baseline; gap:.4rem .9rem}
+.brand{font-family:var(--mono); font-weight:700; font-size:1.22rem; letter-spacing:.1em; text-decoration:none; color:var(--ink)}
+.brand .hi{font-weight:400; letter-spacing:0}
+.tagline{font-style:italic; color:var(--ink-soft); font-size:.88rem; margin-right:auto}
+nav.mainnav{display:flex; flex-wrap:wrap; gap:.15rem .35rem; align-items:center}
+nav.mainnav a{
+  font-family:var(--mono); font-size:.8rem; letter-spacing:.05em; text-transform:uppercase;
+  color:var(--ink); text-decoration:none; padding:.55rem .55rem; border:1px solid transparent;
+  min-height:44px; display:inline-flex; align-items:center;
+}
+nav.mainnav a[aria-current="page"]{border:1px solid var(--ink); background:var(--sheet)}
+nav.mainnav a:hover{border-color:var(--line-strong)}
+
+/* ---------- buttons & controls ---------- */
+.btn{
+  font-family:var(--mono); font-size:.82rem; letter-spacing:.06em; text-transform:uppercase;
+  color:var(--ink); background:var(--sheet); border:1.5px solid var(--ink);
+  padding:.5rem .9rem; min-height:44px; cursor:pointer; border-radius:2px;
+  display:inline-flex; align-items:center; gap:.45rem; text-decoration:none; line-height:1.3;
+}
+.btn:hover{background:var(--ink); color:var(--paper2)}
+.btn:disabled{opacity:.45; cursor:not-allowed}
+.btn:disabled:hover{background:var(--sheet); color:var(--ink)}
+.btn--primary{background:var(--ink); color:var(--paper2)}
+.btn--primary:hover{background:var(--stamp); border-color:var(--stamp)}
+.btn--quiet{border-color:var(--line-strong); text-transform:none; letter-spacing:.02em}
+.btn--danger{border-color:var(--red); color:var(--red)}
+.btn--danger:hover{background:var(--red); color:#fff}
+:focus-visible{outline:3px solid var(--focus); outline-offset:2px}
+a{color:var(--ink)}
+a:hover{color:var(--stamp)}
+
+/* ---------- main / sheets ---------- */
+main{display:block; max-width:66rem; margin:0 auto; padding:1.1rem 1rem 3rem}
+.sheet{
+  background:var(--sheet); border:1px solid var(--line-strong);
+  box-shadow:3px 3px 0 rgba(32,40,58,.10);
+  padding:1.3rem 1.4rem; margin:0 0 1.2rem; position:relative;
+}
+@media (max-width:480px){ .sheet{padding:1rem .85rem} main{padding:.8rem .6rem 3rem} }
+.sheet--file{padding-left:2.6rem}
+.sheet--file::before,.sheet--file::after{
+  content:""; position:absolute; left:.85rem; width:.85rem; height:.85rem;
+  border:1.5px solid var(--line-strong); border-radius:50%; background:var(--paper);
+}
+.sheet--file::before{top:2rem}
+.sheet--file::after{top:6rem}
+@media (max-width:480px){ .sheet--file{padding-left:1.9rem} .sheet--file::before,.sheet--file::after{left:.45rem;width:.7rem;height:.7rem} }
+h1{font-size:1.55rem; line-height:1.25; margin:.1rem 0 .6rem; font-weight:700}
+h1:focus{outline:none}
+h2{font-size:1.12rem; margin:1.4rem 0 .5rem}
+h3{font-size:1rem; margin:1rem 0 .35rem}
+.kicker{
+  font-family:var(--mono); font-size:.72rem; letter-spacing:.18em; text-transform:uppercase;
+  color:var(--ink-soft); border-bottom:1px solid var(--line); padding-bottom:.25rem; margin-bottom:.6rem;
+}
+.lead{font-size:1.02rem; max-width:46rem}
+.small{font-size:.85rem; color:var(--ink-soft)}
+.mono{font-family:var(--mono)}
+hr.rule{border:0; border-top:1px solid var(--line); margin:1.2rem 0}
+ul,ol{padding-left:1.3rem}
+li{margin:.3rem 0}
+
+/* ---------- stamps ---------- */
+.stamp{
+  font-family:var(--mono); font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+  border:3px double var(--stamp); color:var(--stamp);
+  padding:.18em .55em; display:inline-block; transform:rotate(-2.5deg);
+  border-radius:4px; font-size:.95rem; background:transparent; line-height:1.5;
+}
+.stamp--big{font-size:1.25rem}
+.stamp--red{border-color:var(--red); color:var(--red)}
+.stamp--ok{border-color:var(--okink); color:var(--okink)}
+.stamp--flat{transform:none; font-size:.72rem; border-width:2px; letter-spacing:.1em}
+.datestamp{
+  font-family:var(--mono); font-size:.72rem; border:1.5px solid var(--ink);
+  padding:.1rem .4rem; background:var(--sheet); white-space:nowrap; border-radius:3px;
+  display:inline-block; letter-spacing:.04em;
+}
+
+/* ---------- provenance chips (sahaay) ---------- */
+.chip{
+  font-family:var(--mono); font-size:.68rem; letter-spacing:.05em;
+  border:1px solid; padding:.1rem .5rem; border-radius:3px;
+  display:inline-flex; align-items:center; gap:.3rem; vertical-align:middle; white-space:nowrap;
+}
+.chip--rule{color:var(--ink); border-color:var(--ink); background:var(--paper2)}
+.chip--data{color:var(--stamp); border-color:var(--stamp); background:var(--stamp-soft)}
+.chip--draft{color:var(--ochre); border-color:var(--ochre); background:var(--ochre-soft)}
+
+/* ---------- forms ---------- */
+label{display:block; font-weight:600; margin:.9rem 0 .2rem}
+label .opt{font-weight:400; color:var(--ink-soft); font-size:.85rem}
+input[type=text],input[type=search],textarea,select{
+  font-family:var(--serif); font-size:1rem; color:var(--ink);
+  background:var(--sheet); border:1.5px solid var(--ink-soft); border-radius:2px;
+  padding:.55rem .6rem; width:100%; max-width:38rem;
+}
+textarea{min-height:9rem; line-height:1.6}
+input:focus,textarea:focus,select:focus{outline:3px solid var(--focus); outline-offset:1px}
+.hint{font-size:.83rem; color:var(--ink-soft); margin:.15rem 0 0; max-width:38rem}
+.err{
+  border-left:4px solid var(--red); background:var(--red-soft);
+  padding:.6rem .8rem; margin:.5rem 0; max-width:38rem; font-size:.92rem;
+}
+.err b{font-family:var(--mono); font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:var(--red)}
+fieldset{border:1px solid var(--line-strong); padding:.6rem .9rem .9rem; margin:.8rem 0; max-width:40rem}
+legend{font-family:var(--mono); font-size:.75rem; letter-spacing:.12em; text-transform:uppercase; padding:0 .4rem}
+.radio-row{display:flex; align-items:flex-start; gap:.5rem; margin:.45rem 0; min-height:28px}
+.radio-row input{width:1.15rem; height:1.15rem; margin-top:.25rem; flex:none}
+.radio-row label{margin:0; font-weight:400}
+
+/* ---------- gate cards ---------- */
+.gatelist{list-style:none; padding:0; margin:1rem 0}
+.gatelist>li{margin:0 0 .7rem}
+.gatecard{
+  border:1px solid var(--line-strong); background:var(--sheet);
+  padding:.8rem .95rem; display:flex; flex-wrap:wrap; gap:.5rem .9rem; align-items:center;
+}
+.gatecard .gq{flex:1 1 18rem; margin:0}
+.gatecard--yes{border:2px solid var(--ink); background:var(--paper2)}
+.forumtag{font-family:var(--mono); font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--stamp)}
+
+/* ---------- rasta box ---------- */
+.rasta{border:1.5px dashed var(--line-strong); padding: .9rem 1rem; margin:1rem 0; background:var(--paper2)}
+.rasta .row{display:flex; flex-wrap:wrap; gap:.5rem; align-items:center}
+.rasta input{flex:1 1 14rem}
+.suggest{border-left:4px solid var(--stamp); background:var(--stamp-soft); padding:.6rem .8rem; margin:.6rem 0; max-width:44rem}
+html[data-contrast="high"] .suggest{border:2px solid var(--stamp)}
+
+/* ---------- cases ---------- */
+.pehredaar{border:1.5px solid var(--line-strong); background:var(--paper2); padding:.7rem .9rem; margin:0 0 1rem}
+.pehredaar ol{margin:.3rem 0 0}
+.caselist{list-style:none; padding:0; margin:0}
+.caselist>li{margin:0 0 .8rem}
+.casecard{
+  display:block; text-decoration:none; color:var(--ink);
+  border:1px solid var(--line-strong); background:var(--sheet);
+  border-left:14px solid var(--paper); padding:.75rem .95rem; position:relative;
+}
+.casecard:hover{border-color:var(--ink)}
+.casecard .ref{font-family:var(--mono); font-size:.8rem; letter-spacing:.05em}
+.casecard h3{margin:.15rem 0 .2rem}
+.casecard .meta{font-size:.84rem; color:var(--ink-soft)}
+.casecard .stamp{position:absolute; right:.8rem; top:.7rem; font-size:.68rem}
+@media (max-width:560px){ .casecard .stamp{position:static; display:inline-block; margin-top:.4rem} }
+/* rail grammar: dense table */
+table.railtable{border-collapse:collapse; width:100%; font-size:.88rem}
+table.railtable th,table.railtable td{border:1px solid var(--line-strong); padding:.35rem .5rem; text-align:left; vertical-align:top}
+table.railtable th{font-family:var(--mono); font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; background:var(--paper2)}
+table.railtable .num{font-variant-numeric:tabular-nums; font-family:var(--mono)}
+.tablewrap{overflow-x:auto}
+/* path grammar: bigger targets */
+html[data-grammar="path"] .casecard{padding:1.1rem 1rem}
+html[data-grammar="path"] .btn{min-height:52px; font-size:.9rem}
+html[data-grammar="path"] body{line-height:1.75}
+html[data-grammar="rail"] .sheet{padding:1rem 1.1rem}
+html[data-grammar="rail"] body{line-height:1.5}
+
+/* ---------- case file ---------- */
+.cover{
+  border:2px solid var(--ink); background:var(--paper2);
+  padding:1rem 1.1rem; margin:.8rem 0 1.2rem; position:relative;
+}
+.cover .stamp--status{position:absolute; right:1rem; top:1rem}
+@media (max-width:640px){ .cover .stamp--status{position:static; margin-bottom:.5rem} }
+.cover dl{display:grid; grid-template-columns:max-content 1fr; gap:.25rem 1.2rem; margin:.4rem 0 0}
+.cover dt{font-family:var(--mono); font-size:.7rem; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-soft); padding-top:.2rem}
+.cover dd{margin:0}
+@media (max-width:480px){ .cover dl{grid-template-columns:1fr} .cover dt{padding-top:.5rem} }
+.clockline{font-family:var(--mono); font-size:1.05rem; margin:.6rem 0 .2rem}
+.clockline .tick{font-variant-numeric:tabular-nums}
+.track{height:.65rem; border:1px solid var(--ink); background:var(--sheet); max-width:30rem; margin:.35rem 0}
+.track .fill{height:100%; background:var(--stamp)}
+.track .fill--red{background:var(--red)}
+.daysline{font-size:.9rem}
+
+/* margin timeline */
+.timeline{list-style:none; margin:1rem 0; padding:0}
+.timeline>li{
+  display:grid; grid-template-columns:7.2rem 1fr; gap:.9rem; padding:.45rem 0;
+  border-left:3px solid var(--line-strong); padding-left:.9rem; margin-left:.3rem; position:relative;
+}
+.timeline>li::before{
+  content:""; position:absolute; left:-7px; top:1rem; width:9px; height:9px;
+  background:var(--sheet); border:2px solid var(--ink); border-radius:50%;
+}
+.timeline>li.tl-red{border-left-color:var(--red)}
+.timeline .ev{margin:0}
+@media (max-width:480px){ .timeline>li{grid-template-columns:1fr; gap:.15rem} }
+
+/* ---------- ladder ---------- */
+.ladder{list-style:none; margin:1rem 0; padding:0; counter-reset:rung}
+.ladder>li{
+  border:1.5px solid var(--ink); background:var(--sheet);
+  margin:0 0 0 0; padding:.75rem .9rem; position:relative;
+}
+.ladder>li + li{margin-top:-1.5px}
+.ladder>li:nth-child(2){margin-left:1.6rem}
+.ladder>li:nth-child(3){margin-left:3.2rem}
+.ladder>li:nth-child(4){margin-left:4.8rem}
+@media (max-width:560px){
+  .ladder>li:nth-child(2){margin-left:.7rem}
+  .ladder>li:nth-child(3){margin-left:1.4rem}
+  .ladder>li:nth-child(4){margin-left:2.1rem}
+}
+.ladder .rungname{font-family:var(--mono); font-weight:700; letter-spacing:.08em; text-transform:uppercase; font-size:.85rem}
+.ladder .rungstate{float:right; margin-left:.6rem}
+.ladder li.rung--locked{background:var(--paper2); color:var(--ink-soft); border-style:dashed}
+.ladder li.rung--current{border-width:2.5px}
+.ladder li.rung--missed{border-color:var(--red)}
+.ladder .can{font-size:.88rem; margin:.25rem 0}
+.ladder .days{font-family:var(--mono); font-size:.78rem}
+
+/* ---------- decoder ---------- */
+.remarkbox{
+  font-family:var(--mono); border:1.5px solid var(--ink); background:var(--paper2);
+  padding:.8rem 1rem; margin:.6rem 0; font-size:.95rem;
+}
+.decode-row{border-left:4px solid var(--stamp); padding:.4rem .8rem; margin:.7rem 0; background:var(--stamp-soft)}
+html[data-contrast="high"] .decode-row{border:2px solid var(--stamp)}
+.decode-row .off{font-family:var(--mono); font-size:.85rem; display:block; margin-bottom:.15rem}
+.optioncard{border:1.5px solid var(--ink); padding:.8rem 1rem; margin:.7rem 0; background:var(--sheet)}
+.optioncard .cost{font-family:var(--mono); font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-soft); display:block; margin-top:.3rem}
+
+/* ---------- diff / patra ---------- */
+.changecard{border:1.5px solid var(--line-strong); background:var(--sheet); padding:.7rem .9rem; margin:.7rem 0; max-width:46rem}
+.changecard.accepted{border-color:var(--okink)}
+.changecard.rejected{border-color:var(--line); opacity:.65}
+.changecard .cc-head{display:flex; flex-wrap:wrap; gap:.4rem .8rem; align-items:center}
+.changecard .cc-title{font-weight:600; margin-right:auto}
+.changecard .cc-why{font-size:.88rem; margin:.35rem 0}
+.changecard .cc-actions{display:flex; gap:.5rem; margin-top:.5rem; flex-wrap:wrap}
+ins.diff{background:var(--ok-soft); color:var(--okink); text-decoration:none; border-bottom:2px solid var(--okink); padding:0 .1em}
+del.diff{background:var(--red-soft); color:var(--red); text-decoration:line-through; padding:0 .1em}
+.finaltext{border:1.5px solid var(--ink); background:var(--paper2); padding:.9rem 1rem; margin:.7rem 0; max-width:46rem; white-space:pre-wrap}
+
+/* ---------- evidence kit ---------- */
+.evitem{border:1px solid var(--line-strong); background:var(--sheet); padding:.6rem .8rem; margin:.5rem 0; max-width:44rem}
+.evitem .why{font-size:.86rem; color:var(--ink-soft); margin:.15rem 0 .4rem}
+.evitem .states{display:flex; gap:.3rem; flex-wrap:wrap}
+.evitem .states button{
+  font-family:var(--mono); font-size:.72rem; letter-spacing:.04em; border:1px solid var(--ink-soft);
+  background:var(--sheet); padding:.35rem .6rem; cursor:pointer; min-height:40px; border-radius:2px;
+}
+.evitem .states button[aria-pressed="true"]{background:var(--ink); color:var(--paper2); border-color:var(--ink)}
+
+/* ---------- submission / three-state ---------- */
+.proto{
+  border:1px dashed var(--line-strong); background:var(--paper2);
+  font-size:.8rem; padding:.5rem .8rem; margin:1rem 0; font-family:var(--mono);
+  display:flex; flex-wrap:wrap; gap:.6rem 1.2rem; align-items:center;
+}
+.statebox{border:2px solid var(--ink); padding:1rem 1.1rem; margin:1rem 0; max-width:46rem}
+.statebox--uncertain{border-color:var(--ochre); background:var(--ochre-soft)}
+.statebox--confirmed{border-color:var(--okink)}
+.statebox h3{margin-top:0}
+.refbig{
+  font-family:var(--mono); font-size:1.35rem; letter-spacing:.12em;
+  border:2px solid var(--ink); display:inline-block; padding:.35rem .8rem; background:var(--sheet);
+  font-variant-numeric:tabular-nums;
+}
+
+/* ---------- receipt ---------- */
+.receipt{max-width:44rem}
+.receipt .rhead{border-bottom:3px double var(--ink); padding-bottom:.6rem; margin-bottom:.8rem}
+.receipt dl{display:grid; grid-template-columns:max-content 1fr; gap:.2rem 1rem}
+.receipt dt{font-family:var(--mono); font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft); padding-top:.25rem}
+.receipt dd{margin:0}
+@media (max-width:480px){ .receipt dl{grid-template-columns:1fr} }
+.notbox{border:2px solid var(--red); padding:.7rem .9rem; margin:.8rem 0; background:var(--red-soft)}
+html[data-contrast="high"] .notbox{background:#fff}
+.receipt--thermal{
+  max-width:230px; font-size:.72rem; line-height:1.45; font-family:var(--mono);
+  padding:.8rem .6rem; border:1px solid var(--ink); margin-left:0;
+}
+.receipt--thermal h1,.receipt--thermal h2{font-size:.85rem; letter-spacing:.06em}
+.receipt--thermal dl{grid-template-columns:1fr; gap:0}
+.receipt--thermal .refbig{font-size:.9rem; letter-spacing:.08em; padding:.2rem .4rem}
+.receipt--thermal .stamp{font-size:.7rem}
+.receipt--thermal .notbox{padding:.4rem .5rem}
+
+/* ---------- fit dialog ---------- */
+dialog#fitdlg{
+  border:2px solid var(--ink); background:var(--sheet); color:var(--ink);
+  max-width:30rem; width:calc(100vw - 2rem); padding:1.1rem 1.2rem; border-radius:0;
+}
+dialog#fitdlg::backdrop{background:rgba(32,40,58,.55)}
+.fitrow{margin:.8rem 0}
+.fitrow .lbl{font-family:var(--mono); font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; display:block; margin-bottom:.3rem}
+.seg{display:flex; flex-wrap:wrap; gap:.3rem}
+.seg button{
+  font-family:var(--mono); font-size:.75rem; border:1px solid var(--ink-soft); background:var(--sheet);
+  padding:.45rem .7rem; cursor:pointer; min-height:42px; border-radius:2px;
+}
+.seg button[aria-pressed="true"]{background:var(--ink); color:var(--paper2)}
+#fitscale{width:100%; max-width:20rem}
+.fit-io textarea{font-family:var(--mono); font-size:.75rem; min-height:5rem}
+
+/* ---------- bolti ---------- */
+.bolti{border-left:4px solid var(--stamp); background:var(--stamp-soft); padding:.7rem .9rem; margin:.8rem 0; max-width:46rem}
+html[data-contrast="high"] .bolti{border:2px solid var(--stamp)}
+
+/* ---------- judge ---------- */
+.judge-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(15rem,1fr)); gap:1rem}
+.judge-grid .sheet{margin:0}
+.failindex{list-style:none; padding:0}
+.failindex li{margin:.4rem 0}
+
+/* ---------- footer ---------- */
+footer.foot{
+  border-top:3px double var(--ink); background:var(--paper2);
+  padding:1.2rem 1rem 2rem; font-size:.85rem; color:var(--ink-soft);
+}
+.foot-inner{max-width:66rem; margin:0 auto}
+.foot-inner p{margin:.35rem 0}
+.foot-inner details{margin:.6rem 0}
+.foot-inner summary{cursor:pointer; font-family:var(--mono); font-size:.78rem; letter-spacing:.06em; text-transform:uppercase}
+
+/* ---------- live region ---------- */
+.visually-hidden{
+  position:absolute; width:1px; height:1px; margin:-1px; padding:0;
+  overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
+}
+
+/* ---------- print ---------- */
+@media print{
+  body{background:#fff; color:#000}
+  .prov{background:#fff; color:#000; border-bottom:1px solid #000; font-size:.6rem; padding:.2rem}
+  .legend, header.top, footer.foot, .no-print, .proto, .skip, nav.mainnav{display:none!important}
+  main{max-width:100%; padding:0}
+  .sheet{box-shadow:none; border:1px solid #000; page-break-inside:avoid}
+  .stamp{border-color:#000!important; color:#000!important}
+  .btn{display:none!important}
+  a{text-decoration:none; color:#000}
+  .track .fill{background:#000}
+}
+
+/* ================================================================
+   PART TWO — components added in the build-out
+   ================================================================ */
+
+/* ---------- the ticking clock (the only motion in the product) ---------- */
+.tick-dot{
+  display:inline-block; width:.5em; height:.5em; border-radius:50%;
+  background:var(--stamp); vertical-align:.05em; margin-right:.35em;
+}
+@keyframes sunwai-tick{0%,49%{opacity:1}50%,100%{opacity:.18}}
+html[data-motion="full"] .tick-dot{animation:sunwai-tick 1s steps(1,end) infinite}
+html[data-motion="reduced"] .tick-dot{animation:none}
+.clockbig{
+  font-family:var(--mono); font-variant-numeric:tabular-nums; font-size:1.5rem;
+  letter-spacing:.02em; line-height:1.2; display:block;
+}
+.clockbig .unit{font-size:.7em; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft)}
+.clockbig--red{color:var(--red)}
+.secs{font-family:var(--mono); font-variant-numeric:tabular-nums; font-size:.8rem; color:var(--ink-soft)}
+
+/* ---------- prototype controls strip ---------- */
+.proto b{font-family:var(--mono); text-transform:uppercase; letter-spacing:.1em; font-size:.72rem}
+.proto label{display:inline; font-weight:400; margin:0}
+.proto select{width:auto; max-width:none; font-family:var(--mono); font-size:.76rem; padding:.3rem .35rem; min-height:38px}
+.proto .btn{min-height:38px; padding:.3rem .6rem; font-size:.72rem}
+
+/* ---------- steppers ---------- */
+.stepper{display:flex; flex-wrap:wrap; gap:.2rem; list-style:none; padding:0; margin:.2rem 0 1rem; font-family:var(--mono); font-size:.72rem}
+.stepper li{border:1px solid var(--line-strong); padding:.35rem .55rem; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); background:var(--paper2)}
+.stepper li[aria-current="step"]{border-color:var(--ink); border-width:2px; color:var(--ink); background:var(--sheet); font-weight:700}
+.stepper li.done{color:var(--okink); border-color:var(--okink)}
+
+/* ---------- forum / elsewhere cards ---------- */
+.forumcard{border:2px solid var(--ink); background:var(--paper2); padding:1rem 1.1rem; margin:1rem 0}
+.forumcard h2{margin-top:0}
+.bring{list-style:none; padding:0; margin:.4rem 0}
+.bring li{border-bottom:1px dotted var(--line); padding:.3rem 0}
+.bring li::before{content:"\2610"; font-family:var(--mono); margin-right:.5rem; color:var(--stamp)}
+.costline{font-family:var(--mono); font-size:.8rem; letter-spacing:.04em; border-top:1px solid var(--line); padding-top:.4rem; margin-top:.6rem}
+
+/* ---------- A-Z manual list (the agent-free path) ---------- */
+.a2z{columns:2 14rem; column-gap:1.4rem; list-style:none; padding:0; margin:.6rem 0; font-size:.9rem}
+.a2z li{break-inside:avoid; border-bottom:1px dotted var(--line); padding:.3rem 0}
+.a2z .dept{display:block; font-size:.8rem; color:var(--ink-soft)}
+
+/* ---------- evidence kit strength meter ---------- */
+.kitmeter{border:1.5px solid var(--ink); background:var(--paper2); padding:.6rem .85rem; margin:.8rem 0; max-width:44rem}
+.kitmeter .bars{display:flex; gap:.2rem; margin:.35rem 0}
+.kitmeter .bars span{height:.7rem; flex:1; border:1px solid var(--ink); background:var(--sheet)}
+.kitmeter .bars span.on{background:var(--stamp)}
+.kitmeter .bars span.warn{background:var(--red)}
+.reqtag{font-family:var(--mono); font-size:.64rem; letter-spacing:.08em; text-transform:uppercase; border:1px solid var(--red); color:var(--red); padding:0 .3rem; border-radius:2px; white-space:nowrap}
+.reqtag--opt{border-color:var(--ink-soft); color:var(--ink-soft)}
+
+/* ---------- Patra: draft diff ---------- */
+.guard{border:1.5px solid var(--okink); background:var(--ok-soft); padding:.6rem .85rem; margin:.8rem 0; max-width:46rem; font-size:.9rem}
+html[data-contrast="high"] .guard{background:#fff; border-width:2px}
+.guard .n{font-family:var(--mono); font-weight:700}
+.blank{
+  font-family:var(--mono); font-size:.9em; background:var(--ochre-soft); color:var(--ochre);
+  border:1px dashed var(--ochre); padding:0 .25em; border-radius:2px;
+}
+.cc-kind{font-family:var(--mono); font-size:.64rem; letter-spacing:.1em; text-transform:uppercase; border:1px solid var(--line-strong); padding:0 .35rem; color:var(--ink-soft)}
+.counts{font-family:var(--mono); font-size:.78rem; color:var(--ink-soft)}
+
+/* ---------- share redacted / proof of attempt ---------- */
+.share textarea{font-family:var(--mono); font-size:.78rem; min-height:8rem}
+.hashchain{font-family:var(--mono); font-size:.7rem; border-collapse:collapse; width:100%}
+.hashchain th,.hashchain td{border:1px solid var(--line-strong); padding:.25rem .4rem; text-align:left}
+.hashchain th{background:var(--paper2); letter-spacing:.06em; text-transform:uppercase; font-size:.64rem}
+.refblock{display:flex; gap:2px; align-items:flex-end; height:2.2rem; margin:.5rem 0; max-width:15rem}
+.refblock i{display:block; background:var(--ink); width:3px}
+
+/* ---------- attachment compression demo ---------- */
+.compress{border:1.5px solid var(--line-strong); padding:.7rem .9rem; margin:.7rem 0; max-width:44rem; background:var(--paper2)}
+.compress .bar{height:.8rem; border:1px solid var(--ink); background:var(--sheet); margin:.3rem 0}
+.compress .bar i{display:block; height:100%; background:var(--stamp)}
+
+/* ---------- path grammar: one question per screen ---------- */
+.pathstep{border:2px solid var(--ink); background:var(--sheet); padding:1.1rem 1.15rem; margin:1rem 0}
+.pathstep .q{font-size:1.15rem; font-weight:600; margin:0 0 .8rem}
+.pathnav{display:flex; gap:.5rem; flex-wrap:wrap; margin-top:1rem}
+.pathcount{font-family:var(--mono); font-size:.75rem; letter-spacing:.1em; color:var(--ink-soft)}
+
+/* ---------- judge ---------- */
+.judge-steps{list-style:none; counter-reset:js; padding:0}
+.judge-steps>li{border-left:3px solid var(--stamp); padding:.5rem 0 .5rem .9rem; margin:.7rem 0; counter-increment:js}
+.judge-steps>li::before{
+  content:"Step " counter(js); font-family:var(--mono); font-size:.68rem; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--stamp); display:block;
+}
+.judge-steps .sec{font-family:var(--mono); font-size:.7rem; color:var(--ink-soft); float:right}
+.togglebar{display:flex; flex-wrap:wrap; gap:.4rem; margin:.5rem 0}
+.metrics{border-collapse:collapse; width:100%; font-size:.86rem}
+.metrics th,.metrics td{border:1px solid var(--line-strong); padding:.35rem .5rem; text-align:left; vertical-align:top}
+.metrics th{font-family:var(--mono); font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; background:var(--paper2)}
+.metrics td.num{font-variant-numeric:tabular-nums; font-family:var(--mono); text-align:right}
+
+/* ---------- misc ---------- */
+.twocol{display:grid; grid-template-columns:1fr; gap:1rem}
+@media (min-width:52rem){ .twocol{grid-template-columns:1.4fr 1fr} }
+html[data-grammar="rail"] .lead{font-size:.95rem}
+html[data-grammar="rail"] .sheet--file{padding-left:1.5rem}
+html[data-grammar="rail"] .sheet--file::before,html[data-grammar="rail"] .sheet--file::after{display:none}
+.pill-row{display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; margin:.4rem 0}
+.note{border-left:4px solid var(--line-strong); padding:.4rem .8rem; margin:.7rem 0; font-size:.9rem; background:var(--paper2)}
+.crumb{font-family:var(--mono); font-size:.72rem; letter-spacing:.06em; margin:0 0 .5rem}
+.crumb a{color:var(--ink-soft)}
+.big-no{font-size:1.12rem; font-weight:700; line-height:1.45; margin:.6rem 0}
+.offbox{border:1.5px dashed var(--ink-soft); background:var(--paper2); padding:.7rem .9rem; margin:.8rem 0; max-width:46rem}
+.offbox .lbl{font-family:var(--mono); font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft); display:block}
+[hidden]{display:none!important}
+.failgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(16rem,1fr)); gap:.6rem; list-style:none; padding:0}
+.failgrid a{display:block; border:1px solid var(--line-strong); background:var(--sheet); padding:.6rem .8rem; text-decoration:none; min-height:44px}
+.failgrid a:hover{border-color:var(--ink)}
+.failgrid .fname{font-weight:600; display:block}
+.failgrid .fwhat{font-size:.82rem; color:var(--ink-soft)}
+
+/* ---------- print: the case file must carry to a counter ---------- */
+@media print{
+  .cover{border:2px solid #000; background:#fff}
+  .datestamp{border-color:#000; background:#fff}
+  .timeline>li{border-left-color:#000}
+  .timeline>li::before{border-color:#000; background:#fff}
+  .ladder>li{border-color:#000; background:#fff; page-break-inside:avoid}
+  .receipt{max-width:100%}
+  .hashchain{font-size:.6rem}
+  .refblock i{background:#000}
+  .bolti,.decode-row,.suggest,.guard,.kitmeter,.offbox{border-color:#000; background:#fff}
+  .print-only{display:block!important}
+  @page{margin:12mm}
+}
+.print-only{display:none}
+@media (max-width:26rem){
+  .refbig{font-size:1rem; letter-spacing:.06em; overflow-wrap:anywhere; padding:.3rem .5rem}
+  .clockbig{font-size:1.2rem}
+  .stamp--big{font-size:1rem}
+  .a2z{columns:1}
+}
+.mono,.finaltext,.remarkbox{overflow-wrap:break-word}
+</style>
+</head>
+<body>
+
+<!-- Provenance banner: non-dismissible, first element inside body -->
+<p class="prov" role="note"><strong>Independent UX prototype.</strong> Not affiliated with, endorsed by, or connected to any government body. No data is submitted to any official system.</p>
+<p class="legend">All figures shown are <data class="sample sample-tag" data-sample="true">sample data</data> — marked with a dotted underline. No case, department deadline, remark or officer on this page is real.</p>
+
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="#/">SUNWAI <span class="hi" lang="hi">· सुनवाई</span></a>
+    <span class="tagline" id="tagline">A grievance is a case with a clock.</span>
+    <nav class="mainnav" aria-label="Main">
+      <a href="#/" id="nav-gate">Right door?</a>
+      <a href="#/file" id="nav-file">File</a>
+      <a href="#/cases" id="nav-cases">My cases</a>
+      <a href="#/judge" id="nav-judge">Judge</a>
+      <button class="btn btn--quiet" id="fitbtn" type="button" aria-haspopup="dialog">Fit <span lang="hi">· अनुरूप</span></button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div id="view">
+    <!-- No-JS core: the Eligibility Gate reads and works as plain HTML.
+         With JS on, this is re-rendered as the interactive gate. -->
+    <div class="sheet sheet--file">
+      <p class="kicker">Screen one · before anything else</p>
+      <h1>Is this a CPGRAMS matter? — the eligibility gate</h1>
+      <p class="lead">Thirty seconds here can save you thirty days at the wrong desk. CPGRAMS handles complaints about <em>Central Government</em> services. Several kinds of matter are excluded <data class="sample" data-sample="true">(the list below is a sample reconstruction — verify against the live portal)</data>. Find your situation:</p>
+      <noscript><p class="err"><b>JavaScript is off.</b> This gate — the most important screen — works fully below. Filing, the case ladder, the Disposal Decoder and the receipt need JavaScript.</p></noscript>
+      <div data-sample="true">
+        <details><summary>I want <strong>information or documents</strong> from a government office</summary>
+          <p>That is an <strong>RTI application</strong> <span lang="hi">(सूचना का अधिकार)</span>, not a grievance. A grievance asks an office to <em>act</em>; an RTI asks it to <em>disclose</em>. Right door: the Central RTI portal for central bodies, your State RTI channel for state bodies. Bring: the office name, specific questions, and the fee <data class="sample" data-sample="true">(₹10 sample)</data>.</p></details>
+        <details><summary>The matter is <strong>already in a court</strong>, or a court has decided it</summary>
+          <p>Sub-judice matters are excluded. Filing one burns the whole response window before it is closed unactioned. Right door: your lawyer, or free legal aid through the Legal Services Authority (NALSA / DLSA) <data class="sample" data-sample="true">(sample)</data>.</p></details>
+        <details><summary>It is about <strong>my own government job</strong> — transfer, promotion, seniority, discipline</summary>
+          <p>Service matters are excluded. Right door: your department's internal channel first, then the Central Administrative Tribunal (CAT) <data class="sample" data-sample="true">(sample)</data>.</p></details>
+        <details><summary>I disagree with a <strong>law or policy itself</strong>, not how it was applied to me</summary>
+          <p>This mechanism redresses failures in applying rules; it does not change rules. Right door: written representation to the ministry, a public consultation, or your MP <data class="sample" data-sample="true">(sample)</data>.</p></details>
+        <details><summary>It is a <strong>state or local matter</strong> — electricity, water, municipal roads, police, land records</summary>
+          <p>These belong to your <em>state</em> government. A central desk can only forward it, and the forwarding costs weeks. Right door: your state grievance portal or CM helpline <data class="sample" data-sample="true">(sample)</data>.</p></details>
+        <details><summary>A <strong>private company or shop</strong> cheated me</summary>
+          <p>That is a consumer dispute. Right door: the National Consumer Helpline (1915) or the consumer commission e-filing process <data class="sample" data-sample="true">(sample)</data>. Bring: invoice, payment proof, and the company's reply if any.</p></details>
+        <details><summary><strong>None of these</strong> — a Central Government service failed me</summary>
+          <p>Then this is the right door. With JavaScript on, this page walks the filing: your own words, the right department, the evidence checklist for your category, a draft check that never puts words in your mouth, and a stamped receipt you can print.</p></details>
+      </div>
+      <p class="small">Also excluded <data class="sample" data-sample="true">(sample)</data>: religious matters, and anything asking for a judicial verdict to be changed.</p>
+    </div>
+  </div>
+</main>
+
+<div id="live" class="visually-hidden" role="status" aria-live="polite"></div>
+
+<dialog id="fitdlg" aria-labelledby="fitdlg-h">
+  <p class="kicker" id="fitdlg-h">Fit <span lang="hi">· अनुरूप</span> — reshape this product</p>
+  <div class="fitrow">
+    <span class="lbl" id="lbl-grammar">Layout</span>
+    <div class="seg" role="group" aria-labelledby="lbl-grammar">
+      <button type="button" data-fit="grammar" data-val="rail" aria-pressed="false">Rail — dense</button>
+      <button type="button" data-fit="grammar" data-val="card" aria-pressed="false">Card — default</button>
+      <button type="button" data-fit="grammar" data-val="path" aria-pressed="false">Path — one step at a time</button>
+    </div>
+  </div>
+  <div class="fitrow">
+    <label class="lbl" for="fitscale">Text size <span id="fitscale-val" class="mono">1.00×</span></label>
+    <input type="range" id="fitscale" min="0.85" max="1.6" step="0.05" value="1">
+  </div>
+  <div class="fitrow">
+    <span class="lbl" id="lbl-contrast">Contrast</span>
+    <div class="seg" role="group" aria-labelledby="lbl-contrast">
+      <button type="button" data-fit="contrast" data-val="normal" aria-pressed="false">Normal</button>
+      <button type="button" data-fit="contrast" data-val="high" aria-pressed="false">High</button>
+    </div>
+  </div>
+  <div class="fitrow">
+    <span class="lbl" id="lbl-register">Language register</span>
+    <div class="seg" role="group" aria-labelledby="lbl-register">
+      <button type="button" data-fit="register" data-val="saral" aria-pressed="false">Saral — plain</button>
+      <button type="button" data-fit="register" data-val="standard" aria-pressed="false">Standard</button>
+      <button type="button" data-fit="register" data-val="adhikarik" aria-pressed="false">Adhikarik — official</button>
+    </div>
+    <p class="hint">Saral: plain words only. Standard: plain words plus the official term in brackets. Adhikarik: the official terminology, unsimplified. Legal terms are never translated — they are glossed.</p>
+  </div>
+  <div class="fitrow">
+    <span class="lbl" id="lbl-script">Script for Hindi glosses</span>
+    <div class="seg" role="group" aria-labelledby="lbl-script">
+      <button type="button" data-fit="script" data-val="deva" aria-pressed="false">देवनागरी</button>
+      <button type="button" data-fit="script" data-val="roman" aria-pressed="false">Roman</button>
+      <button type="button" data-fit="script" data-val="both" aria-pressed="false">Both</button>
+    </div>
+  </div>
+  <div class="fitrow">
+    <span class="lbl" id="lbl-motion">Motion</span>
+    <div class="seg" role="group" aria-labelledby="lbl-motion">
+      <button type="button" data-fit="motion" data-val="full" aria-pressed="false">The clock ticks</button>
+      <button type="button" data-fit="motion" data-val="reduced" aria-pressed="false">Reduced — nothing moves</button>
+    </div>
+  </div>
+  <div class="fitrow">
+    <span class="lbl" id="lbl-agents">AI assistance — draft check, routing, read-aloud</span>
+    <div class="seg" role="group" aria-labelledby="lbl-agents">
+      <button type="button" data-fit="agents" data-val="on" aria-pressed="false">On</button>
+      <button type="button" data-fit="agents" data-val="off" aria-pressed="false">Off</button>
+    </div>
+    <p class="hint">Off is a real setting, not a downgrade: every assisted step has a manual path that reaches the same outcome.</p>
+  </div>
+  <details class="fit-io">
+    <summary class="small">Export / import this profile (<span class="mono">nagrik.v1</span> — shared by all ten SETU products)</summary>
+    <div class="fitrow">
+      <label class="lbl" for="fit-export">Profile JSON</label>
+      <textarea id="fit-export" aria-describedby="fit-io-hint" spellcheck="false"></textarea>
+      <p class="hint" id="fit-io-hint">Paste this into a sibling product's Fit dialog and it reshapes to match. Stored on this device only; never sent anywhere.</p>
+      <div class="pill-row">
+        <button type="button" class="btn btn--quiet" id="fit-copy">Copy JSON</button>
+        <button type="button" class="btn btn--quiet" id="fit-download">Download JSON</button>
+        <button type="button" class="btn btn--quiet" id="fit-import">Apply pasted JSON</button>
+        <button type="button" class="btn btn--quiet" id="fit-reset">Reset to defaults</button>
+      </div>
+      <p class="err" id="fit-import-err" hidden></p>
+    </div>
+  </details>
+  <div style="display:flex;justify-content:flex-end;gap:.5rem;margin-top:1rem">
+    <button type="button" class="btn" id="fitclose">Done</button>
+  </div>
+</dialog>
+
+<footer class="foot">
+  <div class="foot-inner">
+    <p><a href="../index.html">← SETU-10 hub — all ten reimaginings</a></p>
+    <p>Independent UX prototype. Not affiliated with, endorsed by, or connected to any government body. No data is submitted to any official system.</p>
+    <p>All figures are sample data.</p>
+    <details>
+      <summary>What this prototype fakes</summary>
+      <ul>
+        <li>Every case, remark, department deadline, appeal window and status string is invented sample data. The evidence ledger for this build is entirely <span class="mono">ASSUMED</span> tier — no live portal was fetched.</li>
+        <li>The 30-day response window, the day-15 reminder rung, the 30-day appeal window, the transfer clock rule and the 4 MB attachment limit are plausible reconstructions, not verified rules.</li>
+        <li>Submission, retries and the uncertain state are local timers. Nothing leaves this device; there is no backend.</li>
+        <li>Attachment compression is a staged demo with a fake byte count, not a real encoder.</li>
+        <li>The draft check (Patra), the routing (Rasta) and the deadline radar (Pehredaar) are deterministic rules over your own text and the sample data — not a live model.</li>
+        <li>Read-aloud uses your browser's own speech voices if it has any. The text is always printed too.</li>
+        <li>The proof-of-attempt chain uses a small non-cryptographic checksum. It shows tampering with the order of steps; it is not a signature.</li>
+        <li>No appellate authority, officer or nodal officer is named anywhere, because inventing one would be the most damaging fabrication this product could make.</li>
+      </ul>
+    </details>
+    <p>Fingerprint: the case is a physical file — a stamped cover sheet, a date stamp on every event, a timeline down the margin, and status as a rubber stamp rather than a coloured pill, because anyone who has stood at a government counter can already read one. <a href="docs/fingerprint.md">The reasoning</a> · <a href="research/evidence.md">evidence ledger</a> · <a href="docs/demo-script.md">90-second demo</a>.</p>
+  </div>
+</footer>
+<script>
+/* ==================================================================
+   SUNWAI · सुनवाई — a grievance is a case with a clock.
+   One file, no dependencies, hash routes, works from file://
+   Sections: 0 utilities · 1 nagrik profile · 2 bhasha strings
+             3 sample data · 4 derived clocks & ladder · 5 draft state
+             6 views · 7 router · 8 actions · 9 Fit dialog · 10 tick
+   ================================================================== */
+(function () {
+  'use strict';
+
+  /* ---------- 0. utilities ------------------------------------------ */
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  var nfIN = new Intl.NumberFormat('en-IN');
+  function inr(n) { return '₹' + nfIN.format(n); }
+  function startOfDay(d) { var x = new Date(d.getTime()); x.setHours(0, 0, 0, 0); return x; }
+  var DAY = 86400000;
+  var TODAY = startOfDay(new Date());
+  function addDays(d, n) { return new Date(d.getTime() + n * DAY); }
+  function ago(n) { return addDays(TODAY, -n); }
+  function fmt(d) {
+    var p = function (x) { return (x < 10 ? '0' : '') + x; };
+    return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear();
+  }
+  function dayDiff(a, b) { return Math.round((startOfDay(b) - startOfDay(a)) / DAY); }
+  /* small non-cryptographic checksum, used only for the proof-of-attempt chain */
+  function fnv(str) {
+    var h = 0x811c9dc5, i;
+    for (i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = (h * 0x01000193) >>> 0; }
+    return ('00000000' + h.toString(16)).slice(-8);
+  }
+  function say(msg) { var l = $('#live'); if (l) { l.textContent = ''; setTimeout(function () { l.textContent = msg; }, 30); } }
+  function sample(txt, extra) {
+    return '<data class="sample' + (extra ? ' ' + extra : '') + '" data-sample="true">' + txt + '</data>';
+  }
+
+  /* ---------- 1. nagrik profile (protocol: nagrik-profile) ---------- */
+  var KEY = 'nagrik.v1';
+  var DEFAULTS = {
+    v: 1, grammar: 'card', register: 'standard', lang: 'en', script: 'both',
+    textScale: 1, contrast: 'normal', motion: 'full', agents: 'on'
+  };
+  var P = null;
+
+  function detectDefaults() {
+    var d = {};
+    try {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) d.motion = 'reduced';
+      if (window.matchMedia('(prefers-contrast: more)').matches) d.contrast = 'high';
+      if (window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 760) d.grammar = 'card';
+      if (window.innerWidth >= 1100 && window.matchMedia('(pointer: fine)').matches) d.grammar = 'rail';
+    } catch (e) { /* old browser: keep defaults */ }
+    return d;
+  }
+  function loadProfile() {
+    var p = {}, k;
+    for (k in DEFAULTS) p[k] = DEFAULTS[k];
+    var det = detectDefaults();
+    for (k in det) p[k] = det[k];
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var got = JSON.parse(raw);
+        ['grammar', 'register', 'lang', 'script', 'contrast', 'motion', 'agents'].forEach(function (f) {
+          if (typeof got[f] === 'string') p[f] = got[f];
+        });
+        if (typeof got.textScale === 'number' && got.textScale >= 0.6 && got.textScale <= 2.5) p.textScale = got.textScale;
+      }
+    } catch (e) { /* private mode / blocked storage: run on defaults, never break */ }
+    if (['rail', 'card', 'path'].indexOf(p.grammar) < 0) p.grammar = 'card';
+    if (['saral', 'standard', 'adhikarik'].indexOf(p.register) < 0) p.register = 'standard';
+    if (['deva', 'roman', 'both'].indexOf(p.script) < 0) p.script = 'both';
+    return p;
+  }
+  function saveProfile() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({
+        v: 1, grammar: P.grammar, register: P.register, lang: P.lang, script: P.script,
+        textScale: P.textScale, contrast: P.contrast, motion: P.motion, agents: P.agents,
+        issued: new Date().toISOString()
+      }));
+    } catch (e) { /* storage refused: the session still works, nothing persists */ }
+  }
+  function applyProfile() {
+    var h = document.documentElement;
+    h.setAttribute('data-grammar', P.grammar);
+    h.setAttribute('data-contrast', P.contrast);
+    h.setAttribute('data-motion', P.motion);
+    h.style.setProperty('--text-scale', String(P.textScale));
+    h.setAttribute('data-agents', P.agents);
+  }
+  var agentsOn = function () { return P.agents !== 'off'; };
+
+  /* ---------- 2. bhasha: register strings + glosses ----------------- */
+  /* Legal terms are never translated. They are glossed, in the script
+     the reader chose. GLOSS holds the pair; gl() renders it.           */
+  var GLOSS = {
+    grievance: { d: 'शिकायत', r: 'shikayat' },
+    hearing: { d: 'सुनवाई', r: 'sunwai' },
+    appeal: { d: 'अपील', r: 'apeal' },
+    reminder: { d: 'याद-पत्र', r: 'yaad-patra' },
+    disposed: { d: 'निपटाया गया', r: 'niptaaya gaya' },
+    department: { d: 'विभाग', r: 'vibhag' },
+    evidence: { d: 'सबूत', r: 'saboot' },
+    receipt: { d: 'रसीद', r: 'raseed' },
+    date: { d: 'तारीख', r: 'taareekh' },
+    window: { d: 'समय-सीमा', r: 'samay-seema' },
+    file: { d: 'फ़ाइल', r: 'file' },
+    transferred: { d: 'स्थानांतरित', r: 'sthanantarit' }
+  };
+  function gl(k) {
+    var g = GLOSS[k]; if (!g) return '';
+    if (P.script === 'deva') return ' <span lang="hi">(' + g.d + ')</span>';
+    if (P.script === 'roman') return ' <span lang="hi-Latn">(' + g.r + ')</span>';
+    return ' <span lang="hi">(' + g.d + '</span> <span lang="hi-Latn">' + g.r + ')</span>';
+  }
+
+  var STR = {
+    'tagline': {
+      saral: 'A complaint is a case with a clock.',
+      standard: 'A grievance is a case with a clock.',
+      adhikarik: 'A grievance is a case with a statutory clock.'
+    },
+    'nav.gate': { saral: 'Right door?', standard: 'Right door?', adhikarik: 'Jurisdiction check' },
+    'nav.file': { saral: 'Write it', standard: 'File', adhikarik: 'Lodge grievance' },
+    'nav.cases': { saral: 'My complaints', standard: 'My cases', adhikarik: 'Case register' },
+    'gate.h1': {
+      saral: 'Is this the right place for your complaint?',
+      standard: 'Is this a CPGRAMS matter? — the eligibility gate',
+      adhikarik: 'Jurisdiction and admissibility check'
+    },
+    'gate.lead': {
+      saral: 'Thirty seconds here can save you thirty days at the wrong desk. Answer these and we will tell you where your matter actually belongs.',
+      standard: 'Thirty seconds here can save you thirty days at the wrong desk. This desk handles complaints about Central Government services; several kinds of matter are excluded. Find yours.',
+      adhikarik: 'The grievance mechanism has a defined scope. Excluded categories are disposed without action on the merits, after the full response window has elapsed. Establish admissibility first.'
+    },
+    'st.pending': {
+      saral: 'The {dept} has your complaint. {n} days left for them to reply.',
+      standard: 'With the department (status: Under Process). {n} days left of the {w}-day reply window.',
+      adhikarik: 'Status: Under Process. Pending with the grievance cell; {n} of {w} days of the disposal timeline remain.'
+    },
+    'st.closed': {
+      saral: 'The department closed it. Closed does not mean fixed.',
+      standard: 'Closed by the department (status: Disposed). Disposed does not mean resolved.',
+      adhikarik: 'Status: Disposed. Closure recorded by the grievance cell. Disposal is not a finding of redress.'
+    },
+    'st.transferred': {
+      saral: 'Your complaint was moved to a different office.',
+      standard: 'Moved to another office (status: Transferred). The clock is the thing to watch.',
+      adhikarik: 'Status: Transferred. Jurisdiction reassigned to the subordinate office indicated below.'
+    },
+    'st.silent': {
+      saral: 'No answer at all. {n} days since you filed.',
+      standard: 'No response recorded. Day {n} — the reply window closed {over} days ago.',
+      adhikarik: 'No action recorded. {n} days elapsed; the disposal timeline expired {over} days ago without disposal.'
+    },
+    'clock.left': { saral: 'days left for them', standard: 'days left in the window', adhikarik: 'days of timeline remaining' },
+    'clock.over': { saral: 'days past the promise', standard: 'days past the reply window', adhikarik: 'days beyond the prescribed timeline' },
+    'ladder.h2': {
+      saral: 'What you can do next — the ladder',
+      standard: 'The Ladder — every step you can take, and when each one opens',
+      adhikarik: 'Escalation ladder — available remedies and their maturity dates'
+    },
+    'r1.n': { saral: 'You filed it', standard: 'Grievance filed', adhikarik: 'Registration of grievance' },
+    'r1.c': {
+      saral: 'The office must read it and reply within {w} days.',
+      standard: 'The department must examine it and reply within the {w}-day window.',
+      adhikarik: 'Obliges the grievance cell to examine and dispose within {w} days of registration.'
+    },
+    'r2.n': { saral: 'Send a nudge', standard: 'Reminder', adhikarik: 'Reminder / representation for expedition' },
+    'r2.c': {
+      saral: 'Pushes your file up their pending list. It does not restart the clock and does not change who has it.',
+      standard: 'Flags the case as still pending. It does not restart the clock, does not change the department, and adds no facts.',
+      adhikarik: 'Records a reminder against the pending grievance. It neither extends nor restarts the prescribed timeline.'
+    },
+    'r3.n': { saral: 'Ask for a second look', standard: 'Appeal to the Appellate Authority', adhikarik: 'Appeal before the designated Appellate Authority' },
+    'r3.c': {
+      saral: 'A more senior officer looks again and can order the office to act. They cannot pay you money.',
+      standard: 'A designated appellate authority re-examines the closure and can direct action. It cannot award compensation or punish anyone.',
+      adhikarik: 'The designated appellate authority may re-examine the disposal and direct remedial action. It has no power to award compensation or impose penalty.'
+    },
+    'r4.n': { saral: 'Ask the next level up', standard: 'Next authority review', adhikarik: 'Review by the next higher authority' },
+    'r4.c': {
+      saral: 'The last step inside this system. After this, the options are outside it.',
+      standard: 'Review of how the appeal itself was handled. The last rung inside the grievance system.',
+      adhikarik: 'Review of appellate handling. Exhausts the internal remedy; further recourse lies outside this mechanism.'
+    },
+    'file.h1': { saral: 'Write your complaint', standard: 'Compose your grievance', adhikarik: 'Composition of grievance' },
+    'file.words': {
+      saral: 'Tell us what happened, in your own words',
+      standard: 'What happened — in your own words',
+      adhikarik: 'Statement of facts, in the complainant’s own words'
+    },
+    'file.hint': {
+      saral: 'Write it however you like. Nothing you write is changed without you tapping Accept.',
+      standard: 'Write it however you like. The draft check only suggests; every change needs your Accept.',
+      adhikarik: 'Free text. Suggested structural amendments require explicit acceptance; no amendment is applied by default.'
+    },
+    'ev.h1': { saral: 'What to attach', standard: 'Evidence Kit for this category', adhikarik: 'Documentary annexures for this category' },
+    'rev.h1': { saral: 'Check and send', standard: 'Review and submit', adhikarik: 'Verification and submission' },
+    'rec.next': {
+      saral: 'What happens next',
+      standard: 'What happens next, and by when',
+      adhikarik: 'Subsequent process and prescribed dates'
+    },
+    'dec.h1': { saral: 'What their answer actually means', standard: 'Disposal Decoder', adhikarik: 'Construction of the disposal remark' },
+    'cases.h1': { saral: 'My complaints', standard: 'My cases', adhikarik: 'Case register' }
+  };
+  function t(k, v) {
+    var row = STR[k];
+    if (!row) return '[' + k + ']';
+    var s = row[P.register] || row.standard;
+    if (v) Object.keys(v).forEach(function (n) { s = s.split('{' + n + '}').join(v[n]); });
+    return s;
+  }
+
+  /* ---------- 3. sample data (ALL of it is invented) ---------------- */
+  var W_REPLY = 30;   // sample: assumed reply window in days
+  var W_REMIND = 15;  // sample: assumed day a reminder becomes available
+  var W_APPEAL = 30;  // sample: assumed appeal window after disposal
+  var LIMIT_CHARS = 4000; // sample: assumed character limit on the text field
+  var LIMIT_MB = 4;   // sample: assumed attachment size limit
+
+  var CATS = {
+    passport: {
+      label: 'Passport or visa service',
+      dept: 'Ministry of External Affairs',
+      office: 'Regional Passport Office (pick yours on the next screen)',
+      items: [
+        { n: 'Application File number / ARN', w: 'Without it the office cannot find your file, and the reply will say exactly that.', req: 1 },
+        { n: 'Fee payment receipt', w: 'Proves the service was paid for, and dates the start of the delay.', req: 1 },
+        { n: 'Appointment slip or acknowledgement', w: 'Fixes the date you actually appeared. Officers work from dates, not adjectives.', req: 1 },
+        { n: 'A status screenshot with the date visible', w: 'This is the fact the office has to answer. A dated screenshot beats three paragraphs of frustration.', req: 1 },
+        { n: 'Any SMS or email you received', w: 'Shows what you were told, and when.', req: 0 },
+        { n: 'A dated list of your visits and calls', w: 'Turns “I have been chasing for months” into five dated lines.', req: 0 }
+      ]
+    },
+    pension: {
+      label: 'Provident fund or pension payment',
+      dept: 'Ministry of Labour and Employment',
+      office: 'Regional office holding your account',
+      items: [
+        { n: 'UAN or PPO number', w: 'The single key to your record. A grievance without it goes to a queue, not to a file.', req: 1 },
+        { n: 'Claim or reference number, with the filing date', w: 'Ties your complaint to an existing claim rather than starting a new argument.', req: 1 },
+        { n: 'The rejection SMS, letter or portal remark', w: 'The exact words used to refuse you are the thing being appealed.', req: 1 },
+        { n: 'Bank passbook first page', w: 'Most rejections in this category are a name or account mismatch. This settles it.', req: 1 },
+        { n: 'Last salary slip or contribution statement', w: 'Shows the contribution actually reached the account.', req: 0 }
+      ]
+    },
+    posts: {
+      label: 'Post, speed post or money order',
+      dept: 'Department of Posts',
+      office: 'Divisional office of the booking post office',
+      items: [
+        { n: 'Article or consignment number', w: 'Without the number there is no article to trace.', req: 1 },
+        { n: 'Booking receipt', w: 'Gives the booking date, office and amount paid.', req: 1 },
+        { n: 'Tracking page printout showing the last movement', w: 'Names the office where the article stopped. That office is the respondent.', req: 1 },
+        { n: 'Addressee name and full address as written on the article', w: 'Delivery disputes usually turn on the address as written, not as intended.', req: 0 }
+      ]
+    },
+    rail: {
+      label: 'Railway service, refund or ticketing',
+      dept: 'Ministry of Railways',
+      office: 'Division or zone of the journey',
+      items: [
+        { n: 'PNR and the ticket', w: 'The PNR identifies the train, coach, date and passenger in one string.', req: 1 },
+        { n: 'Date, train number and coach/berth', w: 'Complaints are assigned by division; these three fields decide which one.', req: 1 },
+        { n: 'Refund or transaction reference, if money is involved', w: 'A refund complaint without the transaction reference cannot be matched.', req: 1 },
+        { n: 'Photographs with time, or the complaint-book entry number', w: 'Onboard conditions are contested. A time-stamped photo is not.', req: 0 }
+      ]
+    },
+    bank: {
+      label: 'Public sector bank or insurer',
+      dept: 'Department of Financial Services',
+      office: 'The bank or insurer’s own grievance cell first',
+      items: [
+        { n: 'Account or policy number', w: 'Identifies the record. Mask all but the last four digits when you share it.', req: 1 },
+        { n: 'Transaction reference (UTR / RRN) and date', w: 'A disputed payment is traced by reference, never by description.', req: 1 },
+        { n: 'The bank’s own reply, or the date you complained to them', w: 'This forum expects the institution to have been asked first. Show that you asked.', req: 1 },
+        { n: 'Screenshot of the failure', w: 'Records what the app or counter actually showed you.', req: 0 }
+      ]
+    },
+    tax: {
+      label: 'Income tax or GST refund',
+      dept: 'Department of Revenue',
+      office: 'The processing centre named in your acknowledgement',
+      items: [
+        { n: 'Acknowledgement number and filing date', w: 'Every tax grievance is traced through the acknowledgement, not the name.', req: 1 },
+        { n: 'The assessment or tax year in dispute', w: 'The wrong year is the single most common reason these are closed unactioned.', req: 1 },
+        { n: 'Refund status screenshot with the date', w: 'Establishes what the portal is telling you today.', req: 1 },
+        { n: 'PAN — masked to the last four characters', w: 'They need to identify you; they do not need the full identifier in a text box.', req: 0 }
+      ]
+    },
+    aadhaar: {
+      label: 'Aadhaar enrolment or update',
+      dept: 'Unique Identification Authority of India',
+      office: 'Regional office of the enrolment centre',
+      items: [
+        { n: 'Enrolment ID (EID) or update request number (URN), with date', w: 'The only way to locate the request. Never put your full Aadhaar number in a complaint box.', req: 1 },
+        { n: 'The acknowledgement slip from the centre', w: 'Names the operator and centre — the unit that must answer.', req: 1 },
+        { n: 'What exactly is wrong, field by field', w: '“Details incorrect” gets a form letter. “Father’s name spelt X, should be Y” gets a correction.', req: 1 },
+        { n: 'The proof document supporting the correct value', w: 'A correction is only made against a document, never against an assertion.', req: 1 }
+      ]
+    },
+    other: {
+      label: 'Some other Central Government service',
+      dept: '(the ministry that runs the service)',
+      office: 'Named on the next screen',
+      items: [
+        { n: 'What happened, with the date', w: 'A grievance with no date is closed as “not specific”.', req: 1 },
+        { n: 'Who you contacted already, and when', w: 'Shows the office had a chance to fix it before you escalated.', req: 1 },
+        { n: 'The reply you got, if any', w: 'The reply is often the real grievance.', req: 1 },
+        { n: 'What outcome you want', w: 'Departments act on requests, not on descriptions.', req: 1 }
+      ]
+    }
+  };
+
+  /* the gate: exclusions -> a named alternative forum */
+  var FORUMS = {
+    rti: {
+      name: 'A Right to Information application',
+      why: 'A grievance asks an office to <em>act</em>. An RTI asks it to <em>disclose</em>. Filed as a grievance, a request for records is normally closed with a line telling you to file an RTI — after the whole response window has passed.',
+      door: 'The Central RTI channel for Central public authorities; your State’s own channel for State bodies. The Central channel does not accept State applications, including the NCT of Delhi.',
+      bring: ['The exact office that holds the record', 'Specific questions, numbered', 'The fee ' + sample('(₹10 sample)') + ', or your BPL proof if exempt', 'A postal address for the reply'],
+      cost: 'Reply due in ' + sample('30 days (sample)') + '. Life-and-liberty matters, ' + sample('48 hours (sample)') + '.',
+      sibling: { href: '../10-jaankari-rti/index.html', label: 'SETU-10 has a whole product for this: JAANKARI · RTI' },
+      cross: 'One legitimate crossover: “what action was taken on grievance reference X, and on which date” is an RTI question. Your grievance is not an RTI — but the file movement behind it is.'
+    },
+    subjudice: {
+      name: 'A court, or legal aid',
+      why: 'Matters that are before a court, or already decided by one, are outside this mechanism. An officer cannot overrule a court, and will not try.',
+      door: 'Your advocate; or free legal aid through the Legal Services Authority (NALSA at national level, DLSA in your district) ' + sample('(sample)') + '.',
+      bring: ['Case number and the court', 'Every order you have received', 'The last hearing date'],
+      cost: 'Free legal aid has an eligibility test on income and category ' + sample('(sample)') + '.',
+      cross: 'If the department is disobeying an order the court already passed, that is a different matter and belongs back in the court that passed it.'
+    },
+    service: {
+      name: 'Your department’s internal channel, then the Central Administrative Tribunal',
+      why: 'Your own service conditions — transfer, promotion, seniority, pay fixation, discipline — are excluded from the public grievance mechanism.',
+      door: 'Your department’s internal grievance channel first. If unresolved, the Central Administrative Tribunal (CAT) ' + sample('(sample)') + '.',
+      bring: ['Your service record and the order you are contesting', 'Your representation and its date', 'Any reply received'],
+      cost: 'A tribunal has limitation periods. Filing in the wrong place first can burn them ' + sample('(sample)') + '.',
+      cross: 'Pension after retirement is treated differently from a live service matter. If yours is a pension payment failure, come back and pick the pension category.'
+    },
+    policy: {
+      name: 'A written representation, a public consultation, or your MP',
+      why: 'This mechanism redresses failures in <em>applying</em> a rule. It does not change the rule. A grievance saying “this rule is unfair” gets closed as a policy suggestion.',
+      door: 'A written representation to the ministry that owns the rule; a live public consultation if one is open; or your Member of Parliament.',
+      bring: ['The exact rule, notification or circular number', 'What it does in practice, with one concrete example', 'What you propose instead'],
+      cost: 'No clock at all. This is the honest part: there is no deadline anyone owes you here.',
+      cross: 'If the rule was applied to you <em>wrongly</em>, that is a grievance. Wrong application, yes. Wrong rule, no.'
+    },
+    state: {
+      name: 'Your State’s grievance channel',
+      why: 'Electricity, water, municipal work, local police, land records, ration and most day-to-day administration are State subjects. A Central desk can only forward it, and the forwarding costs weeks with no clock.',
+      door: 'Your State grievance portal or CM helpline; the district collectorate for revenue and land matters ' + sample('(sample)') + '.',
+      bring: ['Consumer number, survey number, ration card number — whichever identifies the record', 'Dates, and the local office you already visited', 'Any receipt or notice'],
+      cost: 'State timelines differ from State to State ' + sample('(sample)') + '. Ask for the acknowledgement number and keep it.',
+      cross: 'A genuine exception: if a Central scheme is being delivered through a State office, both doors exist. Name the scheme in the first line and file centrally.'
+    },
+    consumer: {
+      name: 'Consumer redress',
+      why: 'A private company, shop or online seller is not a government office. This desk has no power over them.',
+      door: 'The National Consumer Helpline on 1915, then the consumer commission e-filing process for a formal complaint ' + sample('(sample)') + '.',
+      bring: ['Invoice and payment proof', 'The company’s reply, or the date you asked', 'Photographs of the defect', 'What you want: repair, replacement or refund'],
+      cost: 'A consumer commission has a filing fee that rises with the claim value ' + sample('(sample)') + '.',
+      cross: 'If the company is a regulated one — bank, insurer, telecom — there is also a sector ombudsman, and it is usually faster than a commission.'
+    },
+    police: {
+      name: 'The police, or the cybercrime channel',
+      why: 'A crime is not a grievance. Theft, fraud, threat, assault and online financial fraud need a police channel, and the first hour matters more than any form.',
+      door: 'For online financial fraud: the 1930 helpline and the national cybercrime reporting portal, immediately. For anything else: the local police station, and a written FIR.',
+      bring: ['What happened, with times', 'Transaction references if money moved', 'Screenshots, numbers, and the account that received the money'],
+      cost: 'For online fraud, the useful window is measured in <strong>minutes</strong>, not days.',
+      sibling: { href: '../07-pehla-ghanta-cybercrime/index.html', label: 'SETU-10 has a product built entirely around that first hour: PEHLA GHANTA' },
+      cross: 'Filing a grievance about police inaction is a different thing, and it is admissible. But report the crime first.'
+    },
+    religious: {
+      name: 'Not this mechanism',
+      why: 'Religious matters are excluded. So is any request to change a judicial verdict.',
+      door: 'There is no alternative government door for this one. Saying so plainly is more useful than routing you somewhere that will also refuse.',
+      bring: [],
+      cost: 'No clock, no forum, no fee.',
+      cross: 'If your matter is really about a government office denying you a service — a certificate, a permission, an entitlement — then it is admissible. Describe the service, not the belief.'
+    }
+  };
+
+  var GATE_Q = [
+    { id: 'rti', q: 'Do you want <strong>information, records or copies</strong> from a government office?', ex: 'file notes, a copy of an order, “what action was taken on my case”', forum: 'rti' },
+    { id: 'subjudice', q: 'Is the matter <strong>in a court now</strong>, or already decided by one?', ex: 'a pending case, an appeal, a decree', forum: 'subjudice' },
+    { id: 'service', q: 'Is it about <strong>your own government job</strong>?', ex: 'transfer, promotion, seniority, pay fixation, discipline', forum: 'service' },
+    { id: 'policy', q: 'Do you disagree with <strong>the rule itself</strong>, rather than how it was applied to you?', ex: '“the age limit is unfair”, “this tax should not exist”', forum: 'policy' },
+    { id: 'state', q: 'Is the service run by a <strong>State or local</strong> body?', ex: 'electricity, water, municipality, local police, land records, ration', forum: 'state' },
+    { id: 'consumer', q: 'Is the other side a <strong>private company or shop</strong>?', ex: 'an online seller, a builder, a private hospital', forum: 'consumer' },
+    { id: 'police', q: 'Is a <strong>crime</strong> involved — fraud, theft, threat, online money loss?', ex: 'money debited by a fraudster, a threat, a stolen document', forum: 'police' },
+    { id: 'religious', q: 'Is it a <strong>religious matter</strong>, or a request to change a court’s verdict?', ex: '', forum: 'religious' }
+  ];
+
+  /* Rasta: hand-built alias table. Input tolerance is the whole game. */
+  var ALIASES = [
+    { k: ['passport', 'pasport', 'पासपोर्ट', 'passport delay', 'police verification', 'rpo', 'visa'], go: { cat: 'passport' } },
+    { k: ['pension nahi aayi', 'pension', 'पेंशन', 'pf', 'epf', 'provident fund', 'uan', 'ppo', 'withdrawal rejected'], go: { cat: 'pension' } },
+    { k: ['speed post', 'post office', 'money order', 'डाक', 'parcel', 'courier', 'consignment', 'dak'], go: { cat: 'posts' } },
+    { k: ['train', 'railway', 'रेल', 'pnr', 'tatkal', 'irctc refund', 'ticket refund', 'coach'], go: { cat: 'rail' } },
+    { k: ['bank', 'बैंक', 'atm', 'upi failed', 'insurance', 'policy claim', 'loan', 'lic'], go: { cat: 'bank' } },
+    { k: ['income tax', 'itr', 'refund not received', 'gst', 'tds', 'आयकर'], go: { cat: 'tax' } },
+    { k: ['aadhaar', 'आधार', 'aadhar', 'uidai', 'enrolment', 'name correction'], go: { cat: 'aadhaar' } },
+    { k: ['bijli ka bill galat hai', 'bijli', 'बिजली', 'electricity', 'water supply', 'nagar nigam', 'municipal', 'road', 'ration card', 'land record', 'patwari', 'police station'], go: { forum: 'state' } },
+    { k: ['gadi ka chalan', 'चालान', 'challan', 'chalaan', 'rto', 'driving licence', 'dl', 'rc'], go: { forum: 'state' } },
+    { k: ['rti', 'सूचना का अधिकार', 'information', 'file notes', 'copy of', 'certified copy', 'inspection of records', 'what action was taken', 'action taken report'], go: { forum: 'rti' } },
+    { k: ['court', 'अदालत', 'case pending', 'adalat', 'judge', 'decree'], go: { forum: 'subjudice' } },
+    { k: ['transfer', 'promotion', 'seniority', 'suspension', 'तबादला'], go: { forum: 'service' } },
+    { k: ['amazon', 'flipkart', 'shop', 'दुकान', 'builder', 'private hospital', 'seller', 'refund from company'], go: { forum: 'consumer' } },
+    { k: ['fraud', 'ठगी', 'cyber', 'money debited', 'otp fraud', 'stolen', 'threat'], go: { forum: 'police' } }
+  ];
+  function rasta(qRaw) {
+    var q = String(qRaw || '').toLowerCase().trim();
+    if (!q) return null;
+    var best = null;
+    ALIASES.forEach(function (row) {
+      row.k.forEach(function (a) {
+        var hit = q.indexOf(a) >= 0 || a.indexOf(q) === 0;
+        if (hit) {
+          var score = a.length + (q.indexOf(a) >= 0 ? 5 : 0);
+          if (!best || score > best.score) best = { score: score, go: row.go, matched: a };
+        }
+      });
+    });
+    return best;
+  }
+
+  /* Sample cases. Dates are offsets from today, so the clocks stay true. */
+  var CASES = [
+    {
+      id: 'C-418', ref: 'SUNWAI/E/2026/00418', cat: 'passport',
+      title: 'Passport re-issue: police verification not initiated for seven weeks',
+      dept: 'Ministry of External Affairs', office: 'Regional Passport Office, Jaipur',
+      filedAgo: 51, state: 'closed', closedAgo: 9,
+      remark: 'The matter has been examined and forwarded to the concerned office. The applicant may approach the concerned office for further action. Grievance is disposed of.',
+      asked: 'Initiate police verification and issue the re-issued passport.',
+      events: [
+        { ago: 51, k: 'stamp', s: 'Received', ev: 'Grievance registered. Reference issued on this device before submission.' },
+        { ago: 50, k: 'plain', s: '', ev: 'Routed to Ministry of External Affairs → Regional Passport Office, Jaipur.' },
+        { ago: 37, k: 'plain', s: '', ev: 'Marked Under Process. No content added to the file.' },
+        { ago: 22, k: 'plain', s: 'Reminder', ev: 'You sent a reminder. The clock did not change — reminders never restart it.' },
+        { ago: 9, k: 'red', s: 'Disposed', ev: 'Closed by the department with a one-line remark. No action named, no date named, no office named.' },
+        { ago: 9, k: 'plain', s: '', ev: 'Appeal window opened. ' + W_APPEAL + ' days ' + sample('(sample)') + ' from the date of closure.' },
+        { ago: 8, k: 'plain', s: '', ev: 'A satisfaction rating was requested. Rating a closure is not an appeal and does not reopen anything.' }
+      ]
+    },
+    {
+      id: 'C-655', ref: 'SUNWAI/E/2026/00655', cat: 'pension',
+      title: 'Provident fund withdrawal claim rejected with no reason recorded',
+      dept: 'Ministry of Labour and Employment', office: 'Regional office holding the account',
+      filedAgo: 22, state: 'pending',
+      asked: 'Record the reason for rejection in writing, or settle the claim.',
+      events: [
+        { ago: 22, k: 'stamp', s: 'Received', ev: 'Grievance registered. Reference issued.' },
+        { ago: 21, k: 'plain', s: '', ev: 'Routed to Ministry of Labour and Employment → regional office.' },
+        { ago: 14, k: 'plain', s: '', ev: 'Marked Under Process.' },
+        { ago: 7, k: 'plain', s: '', ev: 'Reminder rung became available on day ' + W_REMIND + ' ' + sample('(sample)') + '. Not used yet.' }
+      ]
+    },
+    {
+      id: 'C-701', ref: 'SUNWAI/E/2026/00701', cat: 'posts',
+      title: 'Money order booked and paid for, never delivered, tracking stopped',
+      dept: 'Department of Posts', office: 'Circle office (after transfer)',
+      filedAgo: 12, state: 'transferred', transferAgo: 3,
+      transferFrom: 'Divisional office, booking post office',
+      transferTo: 'Circle office',
+      asked: 'Deliver the money order or refund the amount with the booking charges.',
+      events: [
+        { ago: 12, k: 'stamp', s: 'Received', ev: 'Grievance registered. Reference issued.' },
+        { ago: 11, k: 'plain', s: '', ev: 'Routed to Department of Posts → divisional office.' },
+        { ago: 3, k: 'stamp', s: 'Transferred', ev: 'Transferred from the divisional office to the circle office. No reason recorded.' },
+        { ago: 2, k: 'plain', s: '', ev: 'Acknowledged by the receiving office.' }
+      ]
+    },
+    {
+      id: 'C-120', ref: 'SUNWAI/E/2026/00120', cat: 'other',
+      title: 'Scholarship instalment not credited; no reply of any kind in three months',
+      dept: 'Ministry of Social Justice and Empowerment', office: 'Scheme directorate',
+      filedAgo: 96, state: 'silent',
+      asked: 'Credit the pending instalment and state the reason for the delay.',
+      events: [
+        { ago: 96, k: 'stamp', s: 'Received', ev: 'Grievance registered. Reference issued.' },
+        { ago: 95, k: 'plain', s: '', ev: 'Routed to the scheme directorate.' },
+        { ago: 66, k: 'red', s: '', ev: 'Reply window closed with nothing recorded against the file.' },
+        { ago: 36, k: 'red', s: '', ev: 'Appeal window closed unnoticed. No alert was ever sent to you.' }
+      ]
+    }
+  ];
+  function caseById(id) {
+    for (var i = 0; i < CASES.length; i++) if (CASES[i].id === id || CASES[i].ref === id) return CASES[i];
+    return null;
+  }
+
+  /* ---------- 4. derived: the clocks and the ladder ---------------- */
+  function clockOf(c) {
+    var r = {};
+    r.filed = ago(c.filedAgo);
+    r.due = addDays(r.filed, W_REPLY);
+    r.daysLeft = dayDiff(TODAY, r.due);
+    r.over = -r.daysLeft;
+    r.remindDue = addDays(r.filed, W_REMIND);
+    r.age = c.filedAgo;
+    if (c.state === 'closed') {
+      r.closed = ago(c.closedAgo);
+      r.appealDue = addDays(r.closed, W_APPEAL);
+      r.appealLeft = dayDiff(TODAY, r.appealDue);
+    }
+    if (c.state === 'transferred') {
+      r.transferred = ago(c.transferAgo);
+      r.dueIfRestart = addDays(r.transferred, W_REPLY);
+      r.leftIfRestart = dayDiff(TODAY, r.dueIfRestart);
+    }
+    if (c.state === 'silent') {
+      r.appealOpened = r.due;
+      r.appealDue = addDays(r.due, W_APPEAL);
+      r.appealLeft = dayDiff(TODAY, r.appealDue);
+    }
+    return r;
+  }
+  function usedReminder(c) {
+    return c.events.some(function (e) { return e.s === 'Reminder'; });
+  }
+  function statusLine(c) {
+    var k = clockOf(c);
+    if (c.state === 'pending') return t('st.pending', { dept: c.dept, n: Math.max(0, k.daysLeft), w: W_REPLY });
+    if (c.state === 'closed') return t('st.closed');
+    if (c.state === 'transferred') return t('st.transferred');
+    return t('st.silent', { n: k.age, over: k.over });
+  }
+  var STAMP = {
+    pending: { txt: 'With dept', cls: '' },
+    closed: { txt: 'Disposed', cls: 'stamp--red' },
+    transferred: { txt: 'Transferred', cls: '' },
+    silent: { txt: 'No reply', cls: 'stamp--red' }
+  };
+  function stampFor(c, big) {
+    var s = STAMP[c.state];
+    return '<span class="stamp ' + s.cls + (big ? ' stamp--big' : ' stamp--flat') + '" data-sample="true">' +
+      (c.state === 'closed' ? '⊘ ' : c.state === 'silent' ? '⚠ ' : c.state === 'transferred' ? '↷ ' : '◷ ') +
+      esc(s.txt) + '</span>';
+  }
+
+  /* The Ladder: four rungs, each with a state, a date and one next step. */
+  function ladderFor(c) {
+    var k = clockOf(c), rungs = [];
+    rungs.push({
+      n: t('r1.n'), can: t('r1.c', { w: W_REPLY }), state: 'done',
+      when: 'Filed ' + sample(fmt(k.filed)) + '. Reply was due ' + sample(fmt(k.due)) + '.',
+      days: ''
+    });
+
+    var r2 = { n: t('r2.n'), can: t('r2.c') };
+    if (usedReminder(c)) {
+      r2.state = 'done'; r2.when = 'Sent ' + sample(fmt(ago(22))) + '. The clock did not move.';
+    } else if (c.state === 'closed') {
+      r2.state = 'na'; r2.when = 'No longer useful — the case is already closed. Use the appeal rung.';
+    } else if (c.state === 'silent' && k.daysLeft < 0) {
+      r2.state = 'na';
+      r2.when = 'The reply window itself closed on ' + sample(fmt(k.due)) +
+        '. A reminder pushes a file <em>inside</em> the window; after it, the useful moves are on the rungs below.';
+    } else if (dayDiff(k.remindDue, TODAY) >= 0) {
+      r2.state = 'open';
+      r2.when = 'Available since ' + sample(fmt(k.remindDue)) + ' — day ' + W_REMIND + ' ' + sample('(sample rule)') + '.';
+      r2.action = { label: 'Draft a reminder', act: 'draft-reminder' };
+    } else {
+      r2.state = 'locked';
+      r2.when = 'Opens ' + sample(fmt(k.remindDue)) + ' — in ' + dayDiff(TODAY, k.remindDue) + ' days.';
+    }
+    rungs.push(r2);
+
+    var r3 = { n: t('r3.n'), can: t('r3.c') };
+    if (c.state === 'closed') {
+      if (k.appealLeft > 0) {
+        r3.state = 'current';
+        r3.when = 'Open now. Closes ' + sample(fmt(k.appealDue)) + ' — <strong>' + k.appealLeft + ' days left</strong>.';
+        r3.action = { label: 'Open the pre-drafted appeal', href: '#/cases/' + c.id + '/appeal' };
+      } else {
+        r3.state = 'missed';
+        r3.when = 'Closed ' + sample(fmt(k.appealDue)) + ' — ' + (-k.appealLeft) + ' days ago.';
+        r3.action = { label: 'See what is still possible', href: '#/fail/appealwindow' };
+      }
+    } else if (c.state === 'silent') {
+      r3.state = 'missed';
+      r3.when = 'Opened ' + sample(fmt(k.appealOpened)) + ' when the reply window ended, and closed ' +
+        sample(fmt(k.appealDue)) + '. Nobody told you either date.';
+      r3.action = { label: 'See what is still possible', href: '#/fail/appealwindow' };
+    } else {
+      r3.state = 'locked';
+      r3.when = 'Opens when the department closes the case, or on ' + sample(fmt(k.due)) +
+        ' when the reply window ends — whichever comes first.';
+    }
+    rungs.push(r3);
+
+    var r4 = { n: t('r4.n'), can: t('r4.c') };
+    if (c.state === 'silent' || (c.state === 'closed' && k.appealLeft <= 0)) {
+      r4.state = 'open';
+      r4.when = 'Reachable now, because the rung below it lapsed. Expect to be asked why you are late — answer with dates.';
+      r4.action = { label: 'What to write', href: '#/fail/appealwindow' };
+    } else {
+      r4.state = 'locked';
+      r4.when = 'Opens after the appeal is decided, or after the appeal window of ' + W_APPEAL + ' days ' + sample('(sample)') + ' ends.';
+    }
+    rungs.push(r4);
+    return rungs;
+  }
+  var RUNGSTATE = {
+    done: { t: 'Done', i: '✔' }, open: { t: 'Available now', i: '▶' }, current: { t: 'Your move', i: '▶' },
+    locked: { t: 'Not open yet', i: '□' }, missed: { t: 'Window passed', i: '✕' }, na: { t: 'Not useful now', i: '—' }
+  };
+  function renderLadder(c) {
+    var rungs = ladderFor(c);
+    var h = '<h2>' + esc(t('ladder.h2')) + '</h2>' +
+      '<p class="small">Four rungs, and only one of them is yours to take right now. ' +
+      'Days and windows below are ' + sample('sample rules') + ' reconstructed for this prototype.</p><ol class="ladder">';
+    rungs.forEach(function (r, i) {
+      var st = RUNGSTATE[r.state];
+      var cls = r.state === 'locked' ? 'rung--locked' : r.state === 'missed' ? 'rung--missed' :
+        (r.state === 'current' || r.state === 'open') ? 'rung--current' : '';
+      h += '<li class="' + cls + '">' +
+        '<span class="stamp stamp--flat rungstate' + (r.state === 'missed' ? ' stamp--red' : r.state === 'done' ? ' stamp--ok' : '') + '">' +
+        st.i + ' ' + st.t + '</span>' +
+        '<span class="rungname">Rung ' + (i + 1) + ' · ' + r.n + '</span>' +
+        '<p class="can">' + r.can + '</p>' +
+        '<p class="days">' + r.when + '</p>';
+      if (r.action) {
+        h += r.action.href
+          ? '<p><a class="btn btn--primary" href="' + r.action.href + '">' + esc(r.action.label) + '</a></p>'
+          : '<p><button class="btn btn--primary" type="button" data-act="' + r.action.act + '" data-id="' + c.id + '">' + esc(r.action.label) + '</button></p>';
+      }
+      h += '</li>';
+    });
+    h += '</ol>';
+    return h;
+  }
+
+  /* ---------- 5. draft state (Patra works only on the user's words) - */
+  var SEED = 'I applied for reissue of my passport and nothing has happened. ' +
+    'The office is completely useless and they are deliberately delaying my file. ' +
+    'Also my brother applied last year and his case is also pending, and the website keeps logging me out. ' +
+    'I need this urgently.';
+
+  var draft = {
+    cat: '', text: SEED, acc: {}, changes: [], ev: {}, attach: [],
+    ref: null, idem: null, state: 'not-submitted', attempts: 0, seeded: true
+  };
+  var net = 'ok';           // prototype control: ok | uncertain | fail
+  var gateStep = 0;         // path grammar cursor
+  var caseCursor = 0;       // path grammar cursor on /cases
+  var chain = [];           // proof-of-attempt chain
+
+  function chainPush(label) {
+    var prev = chain.length ? chain[chain.length - 1].h : '0000ffff';
+    var rec = { at: new Date(), label: label, prev: prev };
+    rec.h = fnv(prev + '|' + label + '|' + rec.at.toISOString());
+    chain.push(rec);
+    return rec;
+  }
+  function newRef() {
+    var n = (Date.now() % 100000);
+    return 'SUNWAI/E/2026/' + ('00000' + n).slice(-5);
+  }
+  function newIdem() {
+    var s = 'SNW', i, alpha = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', out = [];
+    for (i = 0; i < 12; i++) out.push(alpha[Math.floor(Math.random() * alpha.length)]);
+    return s + '-' + out.slice(0, 4).join('') + '-' + out.slice(4, 8).join('') + '-' + out.slice(8, 12).join('');
+  }
+  function chunkRef(ref) {
+    return ref.split('/').join(' / ').replace(/(\d)(?=\d)/g, '$1 ');
+  }
+
+  /* ---------- Patra: structural draft check, zero invented facts ---- */
+  var ACCUSE = ['useless', 'deliberately', 'corrupt', 'bribe', 'lazy', 'incompetent', 'nonsense', 'cheat', 'liar', 'stupid', 'harass'];
+  var OFFTOPIC = ['brother', 'sister', 'friend', 'neighbour', 'website', 'login', 'logging', 'otp', 'app crash', 'cousin', 'wife', 'husband'];
+  var URGENT = ['urgent', 'urgently', 'immediately', 'asap', 'emergency'];
+  var DATEPAT = /\b(\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}|\d{1,2}\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s*\d{0,4})\b/i;
+  var REFPAT = /\b([A-Z]{2,}[\/\-]?\d{3,}|\d{6,})\b/;
+
+  function sentences(txt) {
+    var flat = String(txt).replace(/\s+/g, ' ').trim();
+    var out = [], buf = '';
+    for (var i = 0; i < flat.length; i++) {
+      buf += flat[i];
+      if ('.!?'.indexOf(flat[i]) >= 0 && (i + 1 >= flat.length || flat[i + 1] === ' ')) { out.push(buf.trim()); buf = ''; }
+    }
+    if (buf.trim()) out.push(buf.trim());
+    return out.filter(function (x) { return x.length > 0; });
+  }
+  function analyse(txt) {
+    var sents = sentences(txt), out = [], i, s, low;
+    if (!DATEPAT.test(txt)) {
+      out.push({
+        id: 'date', kind: 'Missing date', keep: false,
+        title: 'No date anywhere in your text',
+        why: 'A grievance with no date is the single easiest one to close as “not specific”. We cannot supply the date — only you know it — so this inserts a blank for you to fill.',
+        from: null, to: 'On <span class="blank">[date this happened — DD/MM/YYYY]</span>:'
+      });
+    }
+    if (!REFPAT.test(txt)) {
+      out.push({
+        id: 'ident', kind: 'Missing identifier', keep: false,
+        title: 'No file, application or reference number',
+        why: 'Without an identifier the office replies that the file could not be traced, and the clock restarts on a fresh grievance. Blank only — we will not guess a number.',
+        from: null, to: 'File / application number: <span class="blank">[your number]</span>'
+      });
+    }
+    for (i = 0; i < sents.length; i++) {
+      s = sents[i]; low = s.toLowerCase();
+      var acc = ACCUSE.filter(function (w) { return low.indexOf(w) >= 0; });
+      if (acc.length) {
+        out.push({
+          id: 'acc' + i, kind: 'Accusation, not fact', keep: false, sent: i,
+          title: 'This sentence is a judgement, not something an officer can act on',
+          why: 'The words “' + esc(acc.join('”, “')) + '” describe how you feel about the office. A grievance is decided on what happened and when. ' +
+            'This replaces the sentence with a blank for the observable fact. Your original sentence stays visible; nothing is deleted unless you accept.',
+          from: s, to: '<span class="blank">[what you observed, with a date — e.g. the status has not changed since you applied]</span>'
+        });
+      }
+    }
+    for (i = 0; i < sents.length; i++) {
+      s = sents[i]; low = s.toLowerCase();
+      if (OFFTOPIC.some(function (w) { return low.indexOf(w) >= 0; })) {
+        out.push({
+          id: 'off' + i, kind: 'Second issue bundled in', keep: false, sent: i, remove: true,
+          title: 'A separate matter is bundled into this grievance',
+          why: 'Bundled grievances get one reply, and the reply answers the smallest issue in the bundle. File this one separately so it gets its own clock and its own reference.',
+          from: s, to: ''
+        });
+      }
+    }
+    if (!/\b(i (want|request|ask)|please (issue|refund|credit|correct|initiate)|kindly)\b/i.test(txt)) {
+      out.push({
+        id: 'outcome', kind: 'No outcome asked for', keep: false,
+        title: 'You have not said what you want done',
+        why: 'Departments act on requests. A description with no request is answered with a description. One line is enough.',
+        from: null, to: 'I am asking the office to: <span class="blank">[the one thing you want done]</span>.'
+      });
+    }
+    if (URGENT.some(function (w) { return txt.toLowerCase().indexOf(w) >= 0; })) {
+      out.push({
+        id: 'urgency', kind: 'Urgency with no consequence', keep: false,
+        title: 'You said urgent, but not what happens if it is late',
+        why: '“Urgent” appears in most grievances, so it carries no weight. A dated consequence does. We do not know yours; this adds a blank.',
+        from: null, to: 'Why the date matters: <span class="blank">[the concrete consequence, with its date]</span>'
+      });
+    }
+    return out;
+  }
+  function stripTags(h) { return String(h).replace(/<[^>]*>/g, ''); }
+
+  function compose() {
+    var sents = sentences(draft.text), i, parts = [], pre = [], post = [];
+    var removed = {}, replaced = {};
+    draft.changes.forEach(function (c) {
+      if (!draft.acc[c.id]) return;
+      if (c.remove) removed[c.sent] = 1;
+      else if (typeof c.sent === 'number') replaced[c.sent] = stripTags(c.to);
+      else if (c.id === 'date') pre.unshift(stripTags(c.to));
+      else if (c.id === 'ident') pre.push(stripTags(c.to));
+      else post.push(stripTags(c.to));
+    });
+    for (i = 0; i < sents.length; i++) {
+      if (removed[i]) continue;
+      parts.push(replaced[i] !== undefined ? replaced[i] : sents[i]);
+    }
+    var body = parts.join(' ');
+    var all = [];
+    if (pre.length) all.push(pre.join('\n'));
+    all.push(body);
+    if (post.length) all.push(post.join('\n'));
+    return all.join('\n\n').trim();
+  }
+  /* the fabrication tripwire, run on every render of the composed text */
+  function factGuard(original, composed) {
+    var stripped = composed.replace(/\[[^\]]*\]/g, ' ');
+    var toks = stripped.match(/\d[\d,.\/-]*/g) || [];
+    var added = toks.filter(function (tk) { return original.indexOf(tk) < 0; });
+    return { added: added, ok: added.length === 0 };
+  }
+
+  /* ---------- 6. views -------------------------------------------- */
+  function protoStrip() {
+    return '<div class="proto no-print" role="group" aria-label="Prototype controls">' +
+      '<b>Prototype controls</b>' +
+      '<label for="netsel">Network:</label>' +
+      '<select id="netsel" data-act="netsel">' +
+      '<option value="ok"' + (net === 'ok' ? ' selected' : '') + '>works</option>' +
+      '<option value="uncertain"' + (net === 'uncertain' ? ' selected' : '') + '>drops mid-submit, then confirms</option>' +
+      '<option value="fail"' + (net === 'fail' ? ' selected' : '') + '>never confirms</option>' +
+      '</select>' +
+      '<span>Assistance layer: <button class="btn btn--quiet" type="button" data-act="toggle-agents">' +
+      (agentsOn() ? 'on — switch off' : 'off — switch on') + '</button></span>' +
+      '<a class="btn btn--quiet" href="#/judge">Judge route</a>' +
+      '</div>';
+  }
+  function bolti(lines, hiLines) {
+    if (!agentsOn()) {
+      return '<div class="offbox"><span class="lbl">Read-aloud is off</span>' +
+        '<p class="small">The same three sentences are printed here, because a summary that only exists as speech is not a summary:</p>' +
+        '<ol class="small">' + lines.map(function (l) { return '<li>' + l + '</li>'; }).join('') + '</ol></div>';
+    }
+    var id = 'b' + Math.random().toString(36).slice(2, 7);
+    return '<div class="bolti" id="' + id + '">' +
+      '<p class="pill-row"><span class="chip chip--data">▤ From your data</span> ' +
+      '<button class="btn btn--quiet" type="button" data-act="speak" data-target="' + id + '">Read this screen aloud</button></p>' +
+      '<ol class="small" data-speak-en>' + lines.map(function (l) { return '<li>' + l + '</li>'; }).join('') + '</ol>' +
+      (hiLines ? '<ol class="small" lang="hi" data-speak-hi>' + hiLines.map(function (l) { return '<li>' + l + '</li>'; }).join('') + '</ol>' : '') +
+      '</div>';
+  }
+
+  /* ----- / : the Eligibility Gate (screen one, always) ------------- */
+  function viewGate() {
+    var h = '<div class="sheet sheet--file">' +
+      '<p class="kicker">Screen one · thirty seconds · before anything else</p>' +
+      '<h1 tabindex="-1">' + esc(t('gate.h1')) + '</h1>' +
+      '<p class="lead">' + t('gate.lead') + '</p>' +
+      '<p class="pill-row"><span class="chip chip--rule">§ Official rule — reconstructed</span> ' +
+      sample('The exclusion list below is a sample reconstruction for this prototype. Verify each against the live portal before relying on it.') + '</p>';
+
+    if (P.grammar === 'rail') {
+      h += '<div class="tablewrap"><table class="railtable"><caption class="visually-hidden">Excluded categories and the forum each belongs to</caption><thead><tr>' +
+        '<th scope="col">If this is your matter</th><th scope="col">Examples</th><th scope="col">Right door</th><th scope="col"></th>' +
+        '</tr></thead><tbody>';
+      GATE_Q.forEach(function (g) {
+        h += '<tr><td>' + g.q + '</td><td class="small">' + esc(g.ex) + '</td><td>' + esc(FORUMS[g.forum].name) + '</td>' +
+          '<td><a class="btn btn--quiet" href="#/elsewhere/' + g.forum + '">That is mine</a></td></tr>';
+      });
+      h += '</tbody></table></div>' +
+        '<p style="margin-top:1rem"><a class="btn btn--primary" href="#/file">None of these — a Central service failed me. File it.</a></p>';
+    } else if (P.grammar === 'path') {
+      var g = GATE_Q[gateStep];
+      if (g) {
+        h += '<div class="pathstep"><p class="pathcount">Question ' + (gateStep + 1) + ' of ' + GATE_Q.length + '</p>' +
+          '<p class="q">' + g.q + '</p>' +
+          (g.ex ? '<p class="small">For example: ' + esc(g.ex) + '</p>' : '') +
+          '<div class="pathnav">' +
+          '<a class="btn btn--primary" href="#/elsewhere/' + g.forum + '">Yes — that is my matter</a>' +
+          '<button class="btn" type="button" data-act="gate-next">No, next question</button>' +
+          (gateStep > 0 ? '<button class="btn btn--quiet" type="button" data-act="gate-back">Back</button>' : '') +
+          '</div></div>' +
+          '<p class="small">Answering “no” to all eight means this desk is the right one. You can skip to filing at any point.</p>' +
+          '<p><a class="btn btn--quiet" href="#/file">Skip the questions and file</a></p>';
+      } else {
+        h += '<div class="pathstep"><p class="q">Eight questions, eight noes. This is the right door.</p>' +
+          '<p>Nothing in your matter matches the excluded categories, so a grievance here will be examined on its merits rather than closed as inadmissible.</p>' +
+          '<div class="pathnav"><a class="btn btn--primary" href="#/file">Start writing it</a>' +
+          '<button class="btn btn--quiet" type="button" data-act="gate-reset">Go through the questions again</button></div></div>';
+      }
+    } else {
+      h += '<ul class="gatelist">';
+      GATE_Q.forEach(function (g) {
+        h += '<li><div class="gatecard"><p class="gq">' + g.q +
+          (g.ex ? '<br><span class="small">' + esc(g.ex) + '</span>' : '') + '</p>' +
+          '<span class="forumtag">→ ' + esc(FORUMS[g.forum].name) + '</span>' +
+          '<a class="btn btn--quiet" href="#/elsewhere/' + g.forum + '">That is mine</a></div></li>';
+      });
+      h += '</ul>' +
+        '<div class="gatecard gatecard--yes"><p class="gq"><strong>None of these.</strong> A Central Government service failed me, and I want an office to act.</p>' +
+        '<a class="btn btn--primary" href="#/file">This is the right door — file it</a></div>';
+    }
+
+    /* Rasta — with a real manual alternative right beside it */
+    if (agentsOn()) {
+      h += '<div class="rasta"><p class="pill-row"><span class="chip chip--rule">§ Official rule — reconstructed</span>' +
+        '<label class="lbl" for="rastaq" style="margin:0">Not sure which of the eight applies? Describe it in any language or script.</label></p>' +
+        '<div class="row"><input type="text" id="rastaq" name="rastaq" autocomplete="off" ' +
+        'placeholder="bijli ka bill galat hai · pension nahi aayi · passport delay · गाड़ी का चालान">' +
+        '<button class="btn" type="button" data-act="rasta">Find the door</button></div>' +
+        '<div id="rastaout" aria-live="polite"></div>' +
+        '<p class="small">Typed, transliterated or Devanagari — all three land on the same task. This is a hand-built alias table, not a model, and it will not answer your question for you: it only names the desk.</p></div>';
+    } else {
+      h += '<div class="offbox"><span class="lbl">Routing help is off</span>' +
+        '<p>The manual path is the same list, sorted by subject:</p><ul class="a2z">' +
+        Object.keys(CATS).map(function (c) {
+          return '<li>' + esc(CATS[c].label) + '<span class="dept">' + esc(CATS[c].dept) + ' — file here</span></li>';
+        }).join('') +
+        ['state', 'rti', 'consumer', 'police', 'service', 'policy'].map(function (f) {
+          return '<li>' + esc(FORUMS[f].name) + '<span class="dept">not this desk — <a href="#/elsewhere/' + f + '">why, and where instead</a></span></li>';
+        }).join('') +
+        '</ul></div>';
+    }
+    h += '</div>';
+
+    h += '<div class="sheet"><h2>Why this screen is first</h2>' +
+      '<p>The usual order is: file, wait ' + sample(W_REPLY + ' days') + ', receive a line telling you this was never the right forum, start again somewhere else. ' +
+      'That is a month spent finding out something answerable in thirty seconds. The exclusion list is normally printed as small print at the bottom of a help page. Here it is the front door.</p>' +
+      bolti([
+        'This screen decides whether your matter belongs here at all.',
+        'Eight questions cover the excluded categories; answering yes to any one sends you to the forum that can actually act.',
+        'If none apply, filing here is worth the ' + W_REPLY + ' days.'
+      ], [
+        'यह स्क्रीन तय करती है कि आपका मामला यहाँ का है या नहीं।',
+        'आठ सवाल — किसी एक का जवाब “हाँ” हुआ तो हम आपको सही जगह भेज देंगे।',
+        'कोई भी लागू नहीं हुआ, तो यहाँ शिकायत दर्ज करना सही है।'
+      ]) +
+      '</div>' + protoStrip();
+    return h;
+  }
+
+  /* ----- /elsewhere/:forum : the honest redirect ------------------- */
+  function viewElsewhere(key) {
+    var f = FORUMS[key];
+    if (!f) return view404('No forum by that name: ' + key);
+    var h = '<p class="crumb"><a href="#/">← Back to the gate</a></p>' +
+      '<div class="sheet sheet--file">' +
+      '<p class="kicker">Not this desk · redirect</p>' +
+      '<h1 tabindex="-1">This belongs somewhere else — and here is where</h1>' +
+      '<p class="lead">' + f.why + '</p>' +
+      '<div class="forumcard"><h2>Right door: ' + esc(f.name) + '</h2>' +
+      '<p>' + f.door + '</p>' +
+      (f.bring.length ? '<h3>What to bring</h3><ul class="bring">' + f.bring.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul>' : '') +
+      '<p class="costline">Clock: ' + f.cost + '</p>' +
+      (f.sibling ? '<p><a class="btn btn--quiet" href="' + f.sibling.href + '">' + esc(f.sibling.label) + '</a></p>' : '') +
+      '</div>' +
+      '<h2>The edge case</h2><p>' + f.cross + '</p>' +
+      '<h2>If you already filed it here</h2>' +
+      '<p>Say so plainly rather than waiting: it will be closed as outside scope, usually after the full window. ' +
+      'There is normally no fee to recover ' + sample('(this desk charges none — sample)') + ', but the ' + sample(W_REPLY + ' days') + ' are not recoverable. ' +
+      'Withdraw or ignore it, keep the reference, and file at the right door today rather than after the closure.</p>' +
+      '<p class="pill-row"><a class="btn" href="#/">Check another category</a>' +
+      '<a class="btn btn--quiet" href="#/fail/wrongforum">I already filed it in the wrong place</a></p>' +
+      '</div>' + protoStrip();
+    return h;
+  }
+
+  /* ----- /file : compose ------------------------------------------ */
+  function stepper(active) {
+    var steps = [['Category', '#/file'], ['Department', '#/file/authority'], ['Evidence', '#/file/evidence'], ['Check & send', '#/file/review']];
+    return '<ol class="stepper">' + steps.map(function (s, i) {
+      var cur = i === active;
+      return '<li' + (cur ? ' aria-current="step"' : (i < active ? ' class="done"' : '')) + '>' +
+        (i < active ? '✔ ' : '') + (i + 1) + '. ' + s[0] + '</li>';
+    }).join('') + '</ol>';
+  }
+  function viewFile() {
+    var h = '<p class="crumb"><a href="#/">← the gate</a> · you are past it</p>' +
+      '<div class="sheet sheet--file">' + stepper(0) +
+      '<p class="kicker">Step one · your words, and only your words</p>' +
+      '<h1 tabindex="-1">' + esc(t('file.h1')) + '</h1>';
+
+    h += '<h2>Which service is this about?</h2><div class="tablewrap"><ul class="gatelist">';
+    Object.keys(CATS).forEach(function (k) {
+      var c = CATS[k], on = draft.cat === k;
+      h += '<li><div class="gatecard' + (on ? ' gatecard--yes' : '') + '">' +
+        '<p class="gq"><strong>' + esc(c.label) + '</strong><br><span class="small">' + esc(c.dept) + '</span></p>' +
+        '<button class="btn' + (on ? ' btn--primary' : ' btn--quiet') + '" type="button" data-act="pickcat" data-cat="' + k + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        (on ? 'Chosen' : 'Choose') + '</button></div></li>';
+    });
+    h += '</ul></div>';
+
+    if (P.grammar === 'path' && !draft.cat) {
+      h += '<p class="small">Pick one to continue. One thing at a time.</p></div>' + protoStrip();
+      return h;
+    }
+
+    h += '<hr class="rule"><label for="gtext">' + esc(t('file.words')) + gl('grievance') + '</label>' +
+      '<p class="hint" id="gtexthint">' + esc(t('file.hint')) + ' Limit ' + sample(nfIN.format(LIMIT_CHARS) + ' characters') + '.</p>' +
+      '<textarea id="gtext" name="grievance" aria-describedby="gtexthint" spellcheck="true">' + esc(draft.text) + '</textarea>' +
+      '<p class="counts" id="gcount">' + draft.text.length + ' / ' + nfIN.format(LIMIT_CHARS) + ' characters ' +
+      sample('(sample limit)') + '</p>' +
+      (draft.seeded ? '<p class="note">A deliberately messy sample paragraph is pre-filled so the draft check has something to work on. ' +
+        '<button class="btn btn--quiet" type="button" data-act="clear-text">Clear it and write my own</button></p>' : '');
+
+    if (agentsOn()) {
+      h += '<p class="pill-row"><button class="btn btn--primary" type="button" data-act="check-draft">Check my draft</button>' +
+        '<span class="chip chip--draft">✎ Draft — verify before use</span></p>' +
+        '<p class="small">The check never writes a fact. Where a fact is missing it inserts a labelled blank that only you can fill.</p>';
+    } else {
+      h += '<div class="offbox"><span class="lbl">Draft check is off — here is the same checklist, manually</span><ol class="small">' +
+        '<li>Is the <strong>date</strong> it happened in the text? A grievance with no date is closed as “not specific”.</li>' +
+        '<li>Is your <strong>file or reference number</strong> in the text?</li>' +
+        '<li>Have you written <strong>what you want done</strong>, in one line?</li>' +
+        '<li>Is there <strong>only one issue</strong> here? Two issues get one reply, and it answers the smaller one.</li>' +
+        '<li>Have you replaced <strong>judgements</strong> (“useless”, “deliberately”) with observable facts?</li>' +
+        '<li>If you wrote “urgent”, did you say what happens if it is late, and on what date?</li>' +
+        '</ol></div>';
+    }
+    if (draft.changes.length) h += renderDiff();
+    h += '<p class="pill-row"><a class="btn btn--primary" href="#/file/authority">Next: which office' + (draft.cat ? '' : ' (pick a category first)') + '</a></p>';
+    h += '</div>' + protoStrip();
+    return h;
+  }
+
+  function renderDiff() {
+    var acceptedCount = 0;
+    draft.changes.forEach(function (c) { if (draft.acc[c.id]) acceptedCount++; });
+    var composed = compose();
+    var g = factGuard(draft.text, composed);
+    var h = '<hr class="rule"><h2>What the check suggests — accept or reject each one</h2>' +
+      '<p class="pill-row"><span class="chip chip--draft">✎ Draft — verify before use</span>' +
+      '<button class="btn btn--quiet" type="button" data-act="acc-all">Accept all</button>' +
+      '<button class="btn btn--quiet" type="button" data-act="rej-all">Reject all</button>' +
+      '<span class="counts">' + acceptedCount + ' of ' + draft.changes.length + ' accepted</span></p>';
+
+    draft.changes.forEach(function (c) {
+      var on = !!draft.acc[c.id];
+      h += '<div class="changecard' + (on ? ' accepted' : '') + '">' +
+        '<div class="cc-head"><span class="cc-title">' + esc(c.title) + '</span>' +
+        '<span class="cc-kind">' + esc(c.kind) + '</span></div>' +
+        '<p class="cc-why">' + c.why + '</p>' +
+        (c.from ? '<p><del class="diff">' + esc(c.from) + '</del></p>' : '') +
+        (c.to ? '<p><ins class="diff">' + c.to + '</ins></p>' : '<p class="small">Effect: this sentence is removed from the grievance.</p>') +
+        '<div class="cc-actions">' +
+        '<button class="btn' + (on ? ' btn--primary' : '') + '" type="button" data-act="acc" data-cid="' + c.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">Accept</button>' +
+        '<button class="btn' + (!on ? ' btn--primary' : '') + '" type="button" data-act="rej" data-cid="' + c.id + '" aria-pressed="' + (!on ? 'true' : 'false') + '">Reject</button>' +
+        '</div></div>';
+    });
+
+    h += '<div class="guard"><p><strong>Fact guard.</strong> Numbers, dates and amounts added to your text that you did not write: ' +
+      '<span class="n">' + g.added.length + '</span>. ' +
+      (g.ok ? 'Every insertion above is a bracketed blank. The check has no source for your facts and is not allowed to invent one.'
+        : 'Blocked: ' + esc(g.added.join(', ')) + '. This would be a fabrication and the composed text is withheld.') + '</p>' +
+      '<p class="small">Rejecting everything returns your text unchanged, character for character — ' +
+      (compose() === sentences(draft.text).join(' ') ? 'confirmed for the current selection.' : 'currently ' + acceptedCount + ' change(s) applied.') + '</p></div>';
+
+    h += '<h3>The grievance as it now reads</h3>' +
+      '<div class="finaltext" id="composed">' + (g.ok ? esc(composed).replace(/\[([^\]]*)\]/g, '<span class="blank">[$1]</span>') : 'Withheld — see the fact guard above.') + '</div>' +
+      '<p class="small">Yellow blanks are yours to fill. They are deliberately left as blanks rather than guesses: an invented date in a grievance is worse than a missing one.</p>';
+    return h;
+  }
+
+  /* ----- /file/authority ------------------------------------------ */
+  function viewAuthority() {
+    var c = CATS[draft.cat] || null;
+    var h = '<p class="crumb"><a href="#/file">← your words</a></p><div class="sheet sheet--file">' + stepper(1) +
+      '<p class="kicker">Step two · who has to answer</p>' +
+      '<h1 tabindex="-1">Which office has to answer this?</h1>';
+    if (!c) {
+      h += '<p class="err"><b>No category chosen yet.</b> The office list depends on the service. ' +
+        'Go back one step and choose the service this is about — for example “Passport or visa service”. ' +
+        '<a href="#/file">Back to step one</a></p></div>' + protoStrip();
+      return h;
+    }
+    h += '<p class="lead">Grievances are answered by a specific office, not by a ministry in general. ' +
+      'Choosing the wrong one costs a transfer, and a transfer costs weeks.</p>' +
+      '<div class="cover"><dl>' +
+      '<dt>Service</dt><dd>' + esc(c.label) + '</dd>' +
+      '<dt>Ministry</dt><dd>' + esc(c.dept) + '</dd>' +
+      '<dt>Office</dt><dd>' + esc(c.office) + ' ' + sample('(sample)') + '</dd>' +
+      '<dt>Appellate authority</dt><dd>The designated appellate authority for that office. ' +
+      '<strong>This prototype does not name one</strong> — inventing an officer would be the most damaging thing it could do. ' +
+      'The name is published on the department’s own grievance page; copy it from there.</dd>' +
+      '</dl></div>' +
+      '<label for="offsel">Office or region</label>' +
+      '<select id="offsel" name="office"><option>Choose the office nearest the service you used</option>' +
+      '<option>Regional office — North</option><option>Regional office — West</option>' +
+      '<option>Regional office — South</option><option>Regional office — East</option>' +
+      '<option>I do not know</option></select>' +
+      '<p class="hint">“I do not know” is a real answer. It routes to the ministry’s central cell, which then transfers it — one extra hop, ' +
+      sample('typically a week (sample)') + '. Choosing correctly saves that week.</p>' +
+      '<p class="pill-row"><a class="btn btn--primary" href="#/file/evidence">Next: what to attach</a>' +
+      '<a class="btn btn--quiet" href="#/file">Back</a></p></div>' + protoStrip();
+    return h;
+  }
+
+  /* ----- /file/evidence : the Evidence Kit ------------------------- */
+  function viewEvidence() {
+    var c = CATS[draft.cat];
+    var h = '<p class="crumb"><a href="#/file/authority">← which office</a></p><div class="sheet sheet--file">' + stepper(2) +
+      '<p class="kicker">Step three · the reason most grievances fail</p>' +
+      '<h1 tabindex="-1">' + esc(t('ev.h1')) + gl('evidence') + '</h1>';
+    if (!c) {
+      h += '<p class="err"><b>No category chosen yet.</b> The checklist is different for every service — a passport file number is useless in a postal complaint. ' +
+        '<a href="#/file">Choose the service first</a>.</p></div>' + protoStrip();
+      return h;
+    }
+    var req = c.items.filter(function (i) { return i.req; });
+    var have = req.filter(function (i) { return draft.ev[i.n] === 'have'; }).length;
+    h += '<p class="lead">A grievance without the right document is a grievance that gets closed. ' +
+      'This is the checklist for <strong>' + esc(c.label) + '</strong> — not a generic upload box.</p>' +
+      '<div class="kitmeter"><p><strong>Kit strength:</strong> ' + have + ' of ' + req.length + ' needed documents marked as held.</p>' +
+      '<div class="bars" role="img" aria-label="' + have + ' of ' + req.length + ' required documents held">' +
+      req.map(function (i, idx) {
+        return '<span class="' + (idx < have ? 'on' : (have < req.length ? 'warn' : '')) + '"></span>';
+      }).join('') + '</div>' +
+      '<p class="small">' + (have === req.length
+        ? 'Complete. This is the version of your grievance that is hardest to close without action.'
+        : 'You can file without them, and many people do. ' + sample('In this prototype’s reconstruction') +
+        ', a missing identifier is the most common reason a grievance is closed with “could not be traced”.') + '</p></div>';
+
+    c.items.forEach(function (i) {
+      var st = draft.ev[i.n] || '';
+      h += '<div class="evitem"><p style="margin:0"><strong>' + esc(i.n) + '</strong> ' +
+        (i.req ? '<span class="reqtag">Needed</span>' : '<span class="reqtag reqtag--opt">Helps</span>') + '</p>' +
+        '<p class="why">' + esc(i.w) + '</p>' +
+        '<div class="states" role="group" aria-label="Status of ' + esc(i.n) + '">' +
+        ['have', 'later', 'na'].map(function (s) {
+          var lbl = s === 'have' ? 'I have it' : s === 'later' ? 'Will add later' : 'Does not apply';
+          return '<button type="button" data-act="ev" data-item="' + esc(i.n) + '" data-val="' + s + '" aria-pressed="' + (st === s ? 'true' : 'false') + '">' + lbl + '</button>';
+        }).join('') + '</div></div>';
+    });
+
+    h += '<hr class="rule"><h2>Attachments</h2>' +
+      '<p class="small">Limit ' + sample(LIMIT_MB + ' MB per file') + ', formats ' + sample('PDF, JPG, PNG (sample rules)') + '. ' +
+      'Nothing is uploaded anywhere — this prototype has no server.</p>' +
+      '<p class="pill-row"><button class="btn" type="button" data-act="fake-attach">Add the sample 7.4 MB photograph</button>' +
+      '<a class="btn btn--quiet" href="#/fail/attach">See what happens when a file is rejected</a></p>' +
+      '<div id="attachout"></div>' +
+      '<p class="pill-row" style="margin-top:1rem"><a class="btn btn--primary" href="#/file/review">Next: check and send</a>' +
+      '<a class="btn btn--quiet" href="#/file/authority">Back</a></p></div>' + protoStrip();
+    return h;
+  }
+
+  /* ----- /file/review : three-state truth ------------------------- */
+  function viewReview() {
+    if (!draft.ref) { draft.ref = newRef(); draft.idem = newIdem(); chainPush('reference generated on device'); }
+    var c = CATS[draft.cat];
+    var composed = compose();
+    var h = '<p class="crumb"><a href="#/file/evidence">← evidence</a></p><div class="sheet sheet--file">' + stepper(3) +
+      '<p class="kicker">Step four · nothing has left this device yet</p>' +
+      '<h1 tabindex="-1">' + esc(t('rev.h1')) + '</h1>';
+
+    h += '<div class="cover"><span class="stamp stamp--flat stamp--status">Draft — not filed</span>' +
+      '<dl><dt>Reference</dt><dd><span class="mono">' + esc(draft.ref) + '</span> ' + sample('(sample)') + '</dd>' +
+      '<dt>Idempotency key</dt><dd><span class="mono">' + esc(draft.idem) + '</span></dd>' +
+      '<dt>Service</dt><dd>' + esc(c ? c.label : 'not chosen') + '</dd>' +
+      '<dt>Department</dt><dd>' + esc(c ? c.dept : '—') + '</dd>' +
+      '<dt>Prepared</dt><dd><span class="datestamp">' + fmt(TODAY) + '</span></dd></dl></div>' +
+      '<p class="note"><strong>Why you already have a reference.</strong> It was generated on this device, before any submission. ' +
+      'If the network dies at the worst instant you still hold the handle, and a retry with the same key cannot create a second grievance. ' +
+      'This is the whole answer to the duplicate-submission problem.</p>';
+
+    h += '<h2>The grievance as it will be sent</h2><div class="finaltext">' +
+      esc(composed).replace(/\[([^\]]*)\]/g, '<span class="blank">[$1]</span>') + '</div>';
+    var g = factGuard(draft.text, composed);
+    h += '<p class="small">Fact guard: <strong>' + g.added.length + '</strong> numbers or dates present that you did not write. ' +
+      'Blanks in brackets are unfilled and will be sent as written — fill them first if you want them answered.</p>';
+
+    var st = draft.state;
+    h += '<hr class="rule">';
+    if (st === 'not-submitted') {
+      h += '<div class="statebox"><h3>State: not submitted</h3>' +
+        '<p class="big-no">Nothing has left this device. No office can see this. No clock has started.</p>' +
+        '<p>Submitting starts a ' + sample(W_REPLY + '-day') + ' window and cannot be undone — a filed grievance can be withdrawn, but the record stays.</p>' +
+        '<p class="pill-row"><button class="btn btn--primary" type="button" data-act="submit">Submit this grievance</button>' +
+        '<a class="btn btn--quiet" href="#/file">Keep editing</a></p>' +
+        '<p class="small">This button is not the default focus target, and nothing is pre-ticked. The commit step is yours.</p></div>';
+    } else if (st === 'uncertain') {
+      h += '<div class="statebox statebox--uncertain"><h3>State: uncertain — this is not an error</h3>' +
+        '<p class="big-no">The grievance was sent. We do not yet know whether it was received.</p>' +
+        '<p>Attempt <span class="mono">' + draft.attempts + ' of 3</span>. We are retrying with the same key, ' +
+        '<span class="mono">' + esc(draft.idem) + '</span>, so a retry cannot create a duplicate.</p>' +
+        '<p><strong>What to do meanwhile:</strong> write down the reference below. It is already valid as your proof of attempt. ' +
+        'If this never resolves, quote it at the department’s helpdesk — the reference exists whether or not their server recorded it.</p>' +
+        '<p class="refbig">' + esc(draft.ref) + '</p>' +
+        '<p class="pill-row"><button class="btn" type="button" data-act="retry">Retry now</button>' +
+        '<a class="btn btn--quiet" href="#/receipt/' + encodeURIComponent(draft.ref) + '">Open the proof-of-attempt receipt</a></p>' +
+        '<p class="small" aria-live="polite" id="retryline">Next automatic attempt in a moment. Backoff: 2s, 4s, 8s ' + sample('(demo timings)') + '.</p></div>';
+    } else {
+      h += '<div class="statebox statebox--confirmed"><h3>State: confirmed</h3>' +
+        '<p class="big-no">Filed. The department has ' + sample(W_REPLY + ' days') + '.</p>' +
+        '<p><a class="btn btn--primary" href="#/receipt/' + encodeURIComponent(draft.ref) + '">Open the stamped receipt</a></p></div>';
+    }
+    h += '</div>' + protoStrip();
+    return h;
+  }
+
+  /* ----- /cases : the register ------------------------------------- */
+  function pehredaar() {
+    var rows = [];
+    CASES.forEach(function (c) {
+      var k = clockOf(c);
+      if (c.state === 'closed' && k.appealLeft > 0)
+        rows.push({ d: k.appealLeft, txt: '<a href="#/cases/' + c.id + '/appeal">' + esc(c.ref) + '</a> — appeal window closes ' + sample(fmt(k.appealDue)) + '. <strong>' + k.appealLeft + ' days.</strong> After that the rung is gone.' });
+      if (c.state === 'pending' && k.daysLeft >= 0)
+        rows.push({ d: k.daysLeft, txt: '<a href="#/cases/' + c.id + '">' + esc(c.ref) + '</a> — reply due ' + sample(fmt(k.due)) + '. ' + k.daysLeft + ' days left. A reminder is available now.' });
+      if (c.state === 'transferred')
+        rows.push({ d: k.leftIfRestart, txt: '<a href="#/cases/' + c.id + '">' + esc(c.ref) + '</a> — transferred. Two possible due dates; quote the earlier one. See the case.' });
+      if (c.state === 'silent')
+        rows.push({ d: -1, txt: '<a href="#/cases/' + c.id + '">' + esc(c.ref) + '</a> — <strong>no reply at all</strong> in ' + c.filedAgo + ' days, and the appeal window has lapsed.' });
+    });
+    rows.sort(function (a, b) { return a.d - b.d; });
+    if (!agentsOn()) {
+      return '<div class="offbox"><span class="lbl">Deadline radar is off — the same dates, as a plain table</span>' +
+        '<div class="tablewrap"><table class="railtable"><thead><tr><th scope="col">Reference</th><th scope="col">Reply due</th><th scope="col">Appeal window</th></tr></thead><tbody>' +
+        CASES.map(function (c) {
+          var k = clockOf(c);
+          return '<tr><td class="num"><a href="#/cases/' + c.id + '">' + esc(c.ref) + '</a></td><td class="num">' + sample(fmt(k.due)) + '</td>' +
+            '<td class="num">' + (k.appealDue ? sample(fmt(k.appealDue)) : 'not open yet') + '</td></tr>';
+        }).join('') + '</tbody></table></div></div>';
+    }
+    return '<div class="pehredaar"><p class="pill-row"><span class="chip chip--data">▤ From your data</span> ' +
+      '<strong>Ranked by what you lose if you do nothing</strong></p><ol>' +
+      rows.map(function (r) { return '<li>' + r.txt + '</li>'; }).join('') +
+      '</ol><p class="small">Three items, hard cap. A radar that shouts about everything is a radar nobody reads.</p></div>';
+  }
+
+  function viewCases() {
+    var h = '<div class="sheet"><p class="kicker">The register · ' + CASES.length + ' cases ' + sample('(sample)') + '</p>' +
+      '<h1 tabindex="-1">' + esc(t('cases.h1')) + gl('file') + '</h1>' + pehredaar();
+
+    if (P.grammar === 'rail') {
+      h += '<div class="tablewrap"><table class="railtable"><caption class="visually-hidden">All cases with clocks</caption><thead><tr>' +
+        '<th scope="col">Reference</th><th scope="col">Subject</th><th scope="col">Department</th>' +
+        '<th scope="col">Filed</th><th scope="col">Day</th><th scope="col">Status</th><th scope="col">Next rung</th></tr></thead><tbody>';
+      CASES.forEach(function (c) {
+        var k = clockOf(c);
+        var next = ladderFor(c).filter(function (r) { return r.state === 'current' || r.state === 'open'; })[0];
+        h += '<tr><td class="num"><a href="#/cases/' + c.id + '">' + esc(c.ref) + '</a></td>' +
+          '<td>' + esc(c.title) + '</td><td>' + esc(c.dept) + '</td>' +
+          '<td class="num">' + sample(fmt(k.filed)) + '</td><td class="num">' + k.age + '</td>' +
+          '<td>' + stampFor(c) + '</td><td>' + (next ? esc(next.n) : 'nothing available') + '</td></tr>';
+      });
+      h += '</tbody></table></div><p class="small">Rail grammar: every case, every clock, one screen, no expansion needed. Keyboard: Tab through references, Enter opens.</p>';
+    } else if (P.grammar === 'path') {
+      var c = CASES[Math.min(caseCursor, CASES.length - 1)], k = clockOf(c);
+      h += '<div class="pathstep"><p class="pathcount">Case ' + (caseCursor + 1) + ' of ' + CASES.length + '</p>' +
+        '<p class="q">' + esc(c.title) + '</p>' + stampFor(c, true) +
+        '<p>' + statusLine(c) + '</p>' +
+        '<p class="mono small">' + esc(c.ref) + ' · filed ' + sample(fmt(k.filed)) + '</p>' +
+        '<div class="pathnav"><a class="btn btn--primary" href="#/cases/' + c.id + '">Open this case</a>' +
+        (caseCursor > 0 ? '<button class="btn btn--quiet" type="button" data-act="case-prev">Previous</button>' : '') +
+        (caseCursor < CASES.length - 1 ? '<button class="btn" type="button" data-act="case-next">Next case</button>' : '') +
+        '</div></div>';
+    } else {
+      h += '<ul class="caselist">';
+      CASES.forEach(function (c) {
+        var k = clockOf(c);
+        var late = (c.state === 'silent') || (c.state === 'pending' && k.daysLeft < 0);
+        h += '<li><a class="casecard" href="#/cases/' + c.id + '" style="border-left-color:' +
+          (late ? 'var(--red)' : c.state === 'closed' ? 'var(--stamp)' : 'var(--line-strong)') + '">' +
+          stampFor(c) +
+          '<span class="ref">' + esc(c.ref) + '</span>' +
+          '<h3>' + esc(c.title) + '</h3>' +
+          '<p class="meta">' + esc(c.dept) + ' · filed ' + sample(fmt(k.filed)) + ' · day ' + k.age + '</p>' +
+          '<p class="meta">' + statusLine(c) + '</p></a></li>';
+      });
+      h += '</ul>';
+    }
+    h += '<p class="pill-row"><a class="btn btn--quiet" href="#/">File a new one — start at the gate</a></p></div>' + protoStrip();
+    return h;
+  }
+
+  /* ----- /cases/:id : the case file (the fingerprint) --------------- */
+  function viewCase(id) {
+    var c = caseById(id);
+    if (!c) return view404('No case with reference ' + id);
+    var k = clockOf(c);
+    var late = k.daysLeft < 0;
+    var h = '<p class="crumb"><a href="#/cases">← the register</a></p>' +
+      '<div class="sheet sheet--file">' +
+      '<p class="kicker">Case file · print this and carry it</p>' +
+      '<div class="cover">' +
+      '<span class="stamp stamp--status ' + (STAMP[c.state].cls) + ' stamp--big" data-sample="true">' + esc(STAMP[c.state].txt) + '</span>' +
+      '<h1 tabindex="-1">' + esc(c.title) + '</h1>' +
+      '<dl>' +
+      '<dt>Reference</dt><dd><span class="mono">' + esc(c.ref) + '</span> ' + sample('(sample)') + '</dd>' +
+      '<dt>Filed</dt><dd><span class="datestamp">' + fmt(k.filed) + '</span> — day ' + k.age + '</dd>' +
+      '<dt>Department</dt><dd>' + esc(c.dept) + '</dd>' +
+      '<dt>Office</dt><dd>' + esc(c.office) + '</dd>' +
+      '<dt>Asked for</dt><dd>' + esc(c.asked) + '</dd>' +
+      '<dt>Reply due</dt><dd><span class="datestamp">' + fmt(k.due) + '</span> ' + sample('(' + W_REPLY + '-day sample rule)') + '</dd>' +
+      '</dl>' +
+      '<p class="clockline"><span class="tick-dot" aria-hidden="true"></span>' +
+      '<span class="clockbig' + (late ? ' clockbig--red' : '') + '">' +
+      (c.state === 'closed'
+        ? (k.appealLeft > 0 ? k.appealLeft + ' <span class="unit">days left to appeal</span>' : Math.abs(k.appealLeft) + ' <span class="unit">days since the appeal window closed</span>')
+        : (late ? Math.abs(k.daysLeft) + ' <span class="unit">' + t('clock.over') + '</span>' : k.daysLeft + ' <span class="unit">' + t('clock.left') + '</span>')) +
+      '</span></p>' +
+      '<p class="secs" id="ticker" aria-hidden="true"></p>' +
+      '<div class="track"><div class="fill' + (late ? ' fill--red' : '') + '" style="width:' +
+      Math.max(2, Math.min(100, Math.round(k.age / W_REPLY * 100))) + '%"></div></div>' +
+      '<p class="daysline">' + statusLine(c) + '</p>' +
+      '</div>';
+
+    if (c.state === 'transferred') {
+      h += '<div class="err"><b>Transferred — what it does to your clock</b>' +
+        '<p>Moved from <strong>' + esc(c.transferFrom) + '</strong> to <strong>' + esc(c.transferTo) + '</strong> on ' +
+        sample(fmt(k.transferred)) + '. No reason was recorded, and you were not asked.</p>' +
+        '<p><strong>You do not have to do anything.</strong> Do not re-file: a second grievance on the same facts is closed as a duplicate and you lose the older, better date.</p>' +
+        '<p>The honest part: departments differ on whether a transfer restarts the reply window, and this prototype will not pretend to know. Both dates:</p>' +
+        '<ul><li>If the clock runs from filing: due <strong>' + sample(fmt(k.due)) + '</strong> — ' + k.daysLeft + ' days left.</li>' +
+        '<li>If the receiving office restarts it: due <strong>' + sample(fmt(k.dueIfRestart)) + '</strong> — ' + k.leftIfRestart + ' days left.</li></ul>' +
+        '<p>Quote the earlier date, keep both, and note the transfer date — it is the fact an appellate authority will ask for.</p>' +
+        '<p><a class="btn btn--quiet" href="#/fail/transferred">Open this as a full screen</a></p></div>';
+    }
+    if (c.state === 'silent') {
+      h += '<div class="err"><b>No response of any kind</b><p>This is a different state from “closed”, and it has different options. ' +
+        Math.abs(k.over) + ' days past the reply window; the appeal window also lapsed on ' + sample(fmt(k.appealDue)) + '. ' +
+        '<a href="#/fail/noresponse">The three things still open to you</a>.</p></div>';
+    }
+    if (c.state === 'closed') {
+      h += '<div class="err"><b>Closed — read this before you accept it</b>' +
+        '<p>The department recorded a one-line remark and closed the file. <strong>Disposed does not mean resolved.</strong> ' +
+        '<a href="#/cases/' + c.id + '/decode">Open the Disposal Decoder</a> — it takes the remark apart phrase by phrase and prices your three options in days.</p></div>';
+    }
+
+    h += bolti([
+      'Case ' + c.ref + ', filed ' + fmt(k.filed) + ', is with ' + c.dept + '.',
+      c.state === 'closed'
+        ? 'It was closed ' + fmt(k.closed) + ' with a one-line remark, which is not the same as resolved.'
+        : c.state === 'silent' ? 'There has been no reply at all for ' + k.age + ' days.'
+          : 'The reply is due ' + fmt(k.due) + ', which is ' + Math.abs(k.daysLeft) + ' days ' + (late ? 'ago' : 'away') + '.',
+      c.state === 'closed' && k.appealLeft > 0
+        ? 'Your next step is the appeal, and you have ' + k.appealLeft + ' days for it.'
+        : 'The ladder below shows which single step is available to you now.'
+    ], [
+      'मामला ' + c.ref + ', ' + fmt(k.filed) + ' को दर्ज, ' + c.dept + ' के पास है।',
+      c.state === 'closed' ? 'विभाग ने इसे बंद कर दिया — बंद होना और हल होना एक बात नहीं है।' : 'जवाब की तारीख ' + fmt(k.due) + ' है।',
+      'नीचे दी गई सीढ़ी बताती है कि अभी आपका कौन सा कदम बाकी है।'
+    ]);
+
+    /* margin timeline: a date stamp for every event */
+    h += '<h2>The file, in order</h2><ol class="timeline">';
+    c.events.slice().sort(function (a, b) { return b.ago - a.ago; }).forEach(function (e) {
+      h += '<li' + (e.k === 'red' ? ' class="tl-red"' : '') + '>' +
+        '<span class="datestamp">' + fmt(ago(e.ago)) + '</span>' +
+        '<p class="ev">' + (e.s ? '<span class="stamp stamp--flat' + (e.k === 'red' ? ' stamp--red' : '') + '">' + esc(e.s) + '</span> ' : '') + e.ev + '</p></li>';
+    });
+    h += '</ol>';
+
+    h += renderLadder(c);
+
+    h += '<hr class="rule"><p class="pill-row">' +
+      '<button class="btn" type="button" data-act="print">Print this case file (A4)</button>' +
+      '<a class="btn btn--quiet" href="#/receipt/' + encodeURIComponent(c.ref) + '">Receipt for this case</a>' +
+      (c.state === 'closed' ? '<a class="btn btn--primary" href="#/cases/' + c.id + '/decode">Disposal Decoder</a>' : '') +
+      '</p>' +
+      '<p class="print-only small">Printed from SUNWAI, an independent UX prototype. Not an official document. All figures are sample data.</p>' +
+      '</div>' + protoStrip();
+    return h;
+  }
+
+  /* ----- /cases/:id/decode : the Disposal Decoder ------------------ */
+  var PHRASES = [
+    { p: 'has been examined', m: 'Somebody read it. It does not say what they found, or that anything was done.' },
+    { p: 'forwarded to the concerned office', m: 'The file moved. No office is named, no date is given, and no action is promised. Ask which office, and on what date.' },
+    { p: 'may approach the concerned office', m: 'You are being sent to do the chasing. This sentence transfers the work back to you.' },
+    { p: 'for further action', m: 'No action has been taken yet. “Further” is doing a lot of work in that sentence.' },
+    { p: 'is disposed of', m: 'The case is closed in their register, and their pending count went down by one. Your situation is unchanged.' }
+  ];
+  function viewDecode(id) {
+    var c = caseById(id);
+    if (!c) return view404('No case with reference ' + id);
+    if (c.state !== 'closed') {
+      return '<div class="sheet"><h1 tabindex="-1">Nothing to decode yet</h1>' +
+        '<p class="lead">' + esc(c.ref) + ' has not been closed, so there is no disposal remark to take apart. ' +
+        'The Decoder opens by itself the moment a remark is recorded.</p>' +
+        '<p><a class="btn" href="#/cases/' + c.id + '">Back to the case</a></p></div>' + protoStrip();
+    }
+    var k = clockOf(c);
+    var h = '<p class="crumb"><a href="#/cases/' + c.id + '">← the case file</a></p>' +
+      '<div class="sheet sheet--file"><p class="kicker">The most important screen in this product</p>' +
+      '<h1 tabindex="-1">' + esc(t('dec.h1')) + gl('disposed') + '</h1>' +
+      '<p class="pill-row"><span class="chip chip--rule">§ Official rule — reconstructed</span>' +
+      '<span class="stamp stamp--red stamp--flat">Disposed</span></p>' +
+      '<p class="big-no">The department has closed your grievance. That does not mean it was resolved.</p>' +
+      '<p class="lead">Closure is an entry in their register. It is not a finding that you were wrong, and it is not a finding that anything was fixed. ' +
+      'Here is their remark, phrase by phrase.</p>' +
+      '<h2>What they wrote</h2>' +
+      '<div class="remarkbox" data-sample="true">“' + esc(c.remark) + '”<br><span class="small">Recorded ' + fmt(k.closed) + '. ' +
+      'Signed by the grievance officer of that office — this prototype does not reconstruct names.</span></div>' +
+      '<h2>What each phrase means</h2>';
+    PHRASES.forEach(function (ph) {
+      if (c.remark.toLowerCase().indexOf(ph.p) >= 0) {
+        h += '<div class="decode-row"><span class="off">“' + esc(ph.p) + '”</span>' + esc(ph.m) + '</div>';
+      }
+    });
+    h += '<div class="decode-row"><span class="off">What is missing from it</span>' +
+      'No date, no named office, no named action, and no answer to what you actually asked for: “' + esc(c.asked.replace(/.$/, '')) + '”. ' +
+      'Those four absences are the substance of your appeal.</div>';
+
+    h += '<h2>Your three real options, priced in time</h2>' +
+      '<div class="optioncard"><h3>1. Appeal the closure</h3>' +
+      '<p>The strongest option while the window is open — ' + (k.appealLeft > 0 ? '<strong>' + k.appealLeft + ' days left</strong>, closes ' + sample(fmt(k.appealDue)) : 'the window closed ' + sample(fmt(k.appealDue))) + '.</p>' +
+      '<p><strong>What it can do:</strong> a designated appellate authority re-reads the file and can direct the office to act. ' +
+      '<strong>What it cannot do:</strong> award you money, punish anyone, or change a rule.</p>' +
+      '<span class="cost">Your time: about 20 minutes with the pre-filled draft · their time: ' + sample(W_REPLY + ' days (sample)') + '</span>' +
+      (k.appealLeft > 0 ? '<p><a class="btn btn--primary" href="#/cases/' + c.id + '/appeal">Open the pre-drafted appeal</a></p>'
+        : '<p><a class="btn btn--quiet" href="#/fail/appealwindow">The window passed — what is left</a></p>') + '</div>' +
+
+      '<div class="optioncard"><h3>2. File a fresh grievance on the new fact</h3>' +
+      '<p>The closure itself is a new fact: a service failure closed without action. A fresh grievance quoting ' +
+      '<span class="mono">' + esc(c.ref) + '</span> is legitimate, and it is the right move once the appeal window has gone.</p>' +
+      '<p><strong>What it can do:</strong> start a fresh clock with the closure attached. <strong>What it cannot do:</strong> reopen the old file. ' +
+      'Two live grievances on identical facts get merged and closed as duplicates, so do this instead of an appeal, never alongside one.</p>' +
+      '<span class="cost">Your time: about 15 minutes · their time: ' + sample(W_REPLY + ' days (sample)') + '</span>' +
+      '<p><a class="btn" href="#/file">Start it, with this reference quoted</a></p></div>' +
+
+      '<div class="optioncard"><h3>3. Ask what was actually done — as an information request</h3>' +
+      '<p>Your grievance is not an RTI. But “what action was taken on grievance ' + esc(c.ref) + ', on which date, and by which officer” <em>is</em> an information question, ' +
+      'and the answer is a document you can attach to an appeal or a fresh grievance.</p>' +
+      '<p><strong>What it can do:</strong> get you paper — the file movement and the action-taken note. <strong>What it cannot do:</strong> fix the underlying service.</p>' +
+      '<span class="cost">Cost: ' + sample('₹10 (sample)') + ' · their time: ' + sample('30 days (sample)') + ' · produces evidence, not redress</span>' +
+      '<p><a class="btn btn--quiet" href="#/elsewhere/rti">How that door works</a></p></div>' +
+
+      '<div class="optioncard"><h3>And the fourth option nobody writes down: stop here</h3>' +
+      '<p>Sometimes the underlying problem has resolved itself, or the remaining remedy costs more time than the outcome is worth. ' +
+      'That is a legitimate decision, and it is better made deliberately than by drifting. If you stop, print the case file first — the record is worth keeping.</p>' +
+      '<span class="cost">Your time: none · what you keep: the file, the reference and the dates</span>' +
+      '<p><button class="btn btn--quiet" type="button" data-act="print">Print the file and close it</button></p></div>';
+
+    h += '<div class="err"><b>One trap worth naming</b><p>A satisfaction rating is not an appeal. Rating the closure “not satisfied” records an opinion; ' +
+      'it does not reopen the case, does not start a clock, and does not reach the appellate authority. ' +
+      'It was requested on ' + sample(fmt(ago(8))) + ' and it is not on the ladder for a reason.</p></div>';
+
+    h += bolti([
+      'Your grievance was closed on ' + fmt(k.closed) + ' with a single line and no action named.',
+      'Closed is not the same as resolved, and you have ' + Math.max(0, k.appealLeft) + ' days to appeal.',
+      'The three options are an appeal, a fresh grievance on the closure, or an information request that gets you the file movement on paper.'
+    ], [
+      'आपकी शिकायत ' + fmt(k.closed) + ' को एक लाइन लिखकर बंद कर दी गई।',
+      'बंद होना और हल होना एक बात नहीं है — अपील के लिए ' + Math.max(0, k.appealLeft) + ' दिन बचे हैं।',
+      'तीन रास्ते हैं: अपील, नई शिकायत, या सूचना का अनुरोध।'
+    ]);
+    h += '</div>' + protoStrip();
+    return h;
+  }
+
+  /* ----- /cases/:id/appeal ---------------------------------------- */
+  function viewAppeal(id) {
+    var c = caseById(id);
+    if (!c) return view404('No case with reference ' + id);
+    var k = clockOf(c);
+    if (c.state !== 'closed' || k.appealLeft <= 0) {
+      return '<div class="sheet"><h1 tabindex="-1">The appeal rung is not open on this case</h1>' +
+        '<p class="lead">' + (c.state === 'closed' ? 'The window closed ' + sample(fmt(k.appealDue)) + '.' : 'An appeal exists only against a closure, and this case is still open.') + '</p>' +
+        '<p class="pill-row"><a class="btn" href="#/cases/' + c.id + '">Back to the case</a>' +
+        '<a class="btn btn--quiet" href="#/fail/appealwindow">What is left after the window</a></p></div>' + protoStrip();
+    }
+    var blocks = [
+      { id: 'a1', src: 'From your data', txt: 'Appeal against the disposal of grievance ' + c.ref + ', closed on ' + fmt(k.closed) + '.' },
+      { id: 'a2', src: 'From your data', txt: 'The grievance was registered on ' + fmt(k.filed) + ' with ' + c.dept + ' (' + c.office + ') and asked for: ' + c.asked },
+      { id: 'a3', src: 'From your data', txt: 'It was closed with the remark: “' + c.remark + '”' },
+      { id: 'a4', src: 'Official rule — reconstructed', txt: 'The remark names no action taken, no date, and no office. It does not address the request above.' },
+      { id: 'a5', src: 'Draft — verify', txt: 'I request that the disposal be set aside and the office be directed to [the specific action you want, in one line].' },
+      { id: 'a6', src: 'Draft — verify', txt: 'Documents attached: [list what you are attaching, with dates].' }
+    ];
+    var h = '<p class="crumb"><a href="#/cases/' + c.id + '/decode">← the decoder</a></p>' +
+      '<div class="sheet sheet--file"><p class="kicker">Rung three · ' + k.appealLeft + ' days left</p>' +
+      '<h1 tabindex="-1">Appeal, pre-drafted from your own file</h1>' +
+      '<p class="lead">Every sentence below is either copied from your case record or a labelled blank. Nothing here is invented, and nothing is signed for you. ' +
+      'Remove any block you disagree with.</p>' +
+      '<p class="pill-row"><span class="chip chip--data">▤ From your data</span><span class="chip chip--rule">§ Official rule — reconstructed</span><span class="chip chip--draft">✎ Draft — verify before use</span></p>' +
+      '<p class="note"><strong>Addressed to:</strong> the designated appellate authority for ' + esc(c.office) + '. ' +
+      'This prototype leaves the name and designation blank on purpose — an invented officer would send a real appeal to nobody.</p>';
+    blocks.forEach(function (b) {
+      var cls = b.src === 'From your data' ? 'chip--data' : b.src.indexOf('Official') === 0 ? 'chip--rule' : 'chip--draft';
+      h += '<div class="changecard"><div class="cc-head"><span class="cc-title">' + esc(b.txt).replace(/\[([^\]]*)\]/g, '<span class="blank">[$1]</span>') + '</span>' +
+        '<span class="chip ' + cls + '">' + esc(b.src) + '</span></div>' +
+        '<div class="cc-actions"><button class="btn btn--quiet" type="button" data-act="dropblock" data-b="' + b.id + '">Remove this line</button></div></div>';
+    });
+    h += '<p class="pill-row"><button class="btn btn--primary" type="button" data-act="submit-appeal" data-id="' + c.id + '">Submit the appeal</button>' +
+      '<button class="btn btn--quiet" type="button" data-act="print">Print it and hand it in instead</button></p>' +
+      '<p class="small">Both paths are real. Filing on paper at the office counter and getting the inward stamp is often faster, and the stamp is better proof than any screen.</p>' +
+      '<div id="appealstate"></div></div>' + protoStrip();
+    return h;
+  }
+
+  /* ----- /receipt/:ref -------------------------------------------- */
+  var thermal = false;
+  function viewReceipt(refRaw) {
+    var ref = decodeURIComponent(refRaw || '');
+    var c = caseById(ref);
+    var isDraft = !c;
+    if (isDraft && (!draft.ref || draft.ref !== ref)) {
+      if (!draft.ref) return view404('No receipt for ' + ref + ' — nothing has been filed in this session yet.');
+    }
+    var k = c ? clockOf(c) : null;
+    var filed = c ? k.filed : TODAY;
+    var due = c ? k.due : addDays(TODAY, W_REPLY);
+    var appealOpen = addDays(due, 1);
+    var idem = isDraft ? draft.idem : 'SNW-' + fnv(ref).toUpperCase().slice(0, 4) + '-' + fnv(ref + 'x').toUpperCase().slice(0, 4) + '-' + fnv(ref + 'y').toUpperCase().slice(0, 4);
+    var state = isDraft ? draft.state : 'confirmed';
+
+    var bars = '';
+    var seed = fnv(ref);
+    for (var i = 0; i < 28; i++) {
+      var v = parseInt(seed[i % 8], 16) + 4;
+      bars += '<i style="height:' + (v * 6) + '%"></i>';
+    }
+
+    var h = '<p class="crumb no-print"><a href="#/cases">← the register</a></p>' +
+      '<div class="sheet receipt' + (thermal ? ' receipt--thermal' : '') + '" id="receipt">' +
+      '<div class="rhead"><p class="kicker">Receipt · ' + gl('receipt').replace(/^ /, '') + '</p>' +
+      '<h1 tabindex="-1">' + (state === 'confirmed' ? 'Filed' : state === 'uncertain' ? 'Sent — receipt not confirmed' : 'Prepared, not filed') + '</h1>' +
+      '<p class="small">SUNWAI — independent UX prototype. Not an official document.</p></div>' +
+
+      '<h2>Your reference</h2>' +
+      '<p class="refbig">' + esc(ref) + '</p>' +
+      '<div class="refblock" role="img" aria-label="Decorative reference block. The reference is printed above as text.">' + bars + '</div>' +
+      '<p class="small">To read out on a phone: <strong>' + esc(chunkRef(ref)) + '</strong></p>' +
+      '<p class="small">Idempotency key: <span class="mono">' + esc(idem) + '</span> — generated on this device before submission, so a retry can never create a second grievance.</p>' +
+
+      '<h2>What happened</h2>' +
+      '<p>' + (state === 'confirmed'
+        ? 'The grievance was accepted and recorded on <span class="datestamp">' + fmt(filed) + '</span>. It is with ' + esc(c ? c.dept : (CATS[draft.cat] ? CATS[draft.cat].dept : 'the department')) + '.'
+        : state === 'uncertain'
+          ? 'The grievance left this device on <span class="datestamp">' + fmt(TODAY) + '</span>. We have not had a confirmation back.'
+          : 'The grievance was written and prepared on <span class="datestamp">' + fmt(TODAY) + '</span>.') + '</p>' +
+
+      '<div class="notbox"><h2 style="margin-top:0">What did NOT happen</h2><ul>' +
+      (state === 'confirmed'
+        ? '<li>Nobody has read it yet. Registration is not examination.</li>' +
+        '<li>No action has been taken, and no officer has been assigned to you personally.</li>' +
+        '<li>Nothing has been decided. A reference number is a handle, not an outcome.</li>'
+        : state === 'uncertain'
+          ? '<li><strong>It is not confirmed.</strong> We will not show you a tick we cannot prove.</li>' +
+          '<li>No clock has started that we can vouch for.</li>' +
+          '<li>Do not file it again. The key above prevents a duplicate; a second filing with a new key does not.</li>'
+          : '<li><strong>It has NOT been submitted.</strong> No office can see it.</li>' +
+          '<li>No clock is running. Nothing is due from anyone.</li>' +
+          '<li>It will not be looked at until you submit it.</li>') +
+      '<li>This prototype sent nothing anywhere. There is no backend behind this page.</li></ul></div>' +
+
+      '<h2>' + esc(t('rec.next')) + '</h2>' +
+      '<dl>' +
+      '<dt>Reply due</dt><dd><span class="datestamp">' + fmt(due) + '</span> — ' + sample(W_REPLY + '-day window (sample rule)') + '</dd>' +
+      '<dt>Reminder rung</dt><dd>available <span class="datestamp">' + fmt(addDays(filed, W_REMIND)) + '</span> ' + sample('(day ' + W_REMIND + ', sample)') + '</dd>' +
+      '<dt>Appeal window</dt><dd>opens <span class="datestamp">' + fmt(appealOpen) + '</span> if the window passes or the case is closed, and runs ' + sample(W_APPEAL + ' days (sample)') + '</dd>' +
+      '<dt>Who to chase</dt><dd>the grievance cell of ' + esc(c ? c.office : (CATS[draft.cat] ? CATS[draft.cat].office : 'the office you chose')) +
+      ', quoting the reference above. If the window passes with no reply, the next rung is the appeal — not another reminder.</dd>' +
+      '</dl>' +
+      '<p class="small">Every date on this receipt is derived from ' + sample('sample rules') + ' reconstructed for this prototype. Verify the real windows on the department’s own page.</p>' +
+
+      '<h2>Proof of attempt</h2>' +
+      '<p class="small">A local record of what this device did, in order. Each row carries a checksum of the row before it, so re-ordering or editing the list is visible. ' +
+      'It is not a signature and it proves nothing about their server — only about what you did, and when.</p>' +
+      '<div class="tablewrap"><table class="hashchain"><thead><tr><th scope="col">#</th><th scope="col">Time (IST)</th><th scope="col">Step</th><th scope="col">Checksum</th></tr></thead><tbody>' +
+      (chain.length ? chain.map(function (r, i) {
+        return '<tr><td>' + (i + 1) + '</td><td>' + fmt(r.at) + ' ' + r.at.toTimeString().slice(0, 8) + '</td><td>' + esc(r.label) + '</td><td>' + r.h + '</td></tr>';
+      }).join('') : '<tr><td colspan="4">No steps recorded in this session yet.</td></tr>') +
+      '</tbody></table></div>' +
+
+      '<div class="no-print"><h2>Print, share, keep</h2>' +
+      '<p class="pill-row"><button class="btn btn--primary" type="button" data-act="print">Print (A4)</button>' +
+      '<button class="btn" type="button" data-act="thermal">' + (thermal ? 'Back to A4 width' : 'Show the 58 mm thermal version') + '</button>' +
+      '<button class="btn btn--quiet" type="button" data-act="share">Share redacted</button></p>' +
+      '<div id="shareout"></div></div>' +
+      '<p class="print-only small">Printed from SUNWAI, an independent UX prototype. Not affiliated with any government body. All figures are sample data.</p>' +
+      '</div>' + protoStrip();
+    return h;
+  }
+
+  /* ----- failure states, each a designed screen -------------------- */
+  var FAILS = {
+    transferred: {
+      t: 'Your grievance was moved to another department',
+      w: 'what a transfer does to your clock',
+      body: function () {
+        var c = caseById('C-701'), k = clockOf(c);
+        return '<p class="lead">On ' + sample(fmt(k.transferred)) + ', ' + esc(c.ref) + ' moved from <strong>' + esc(c.transferFrom) +
+          '</strong> to <strong>' + esc(c.transferTo) + '</strong>. No reason was recorded and you were not consulted.</p>' +
+          '<h2>What you have to do: nothing</h2>' +
+          '<p>Do not re-file. A second grievance on the same facts is closed as a duplicate, and you lose the older filing date — which is the date that matters at appeal.</p>' +
+          '<h2>What it does to the clock — both answers</h2>' +
+          '<p>Practice differs on whether the receiving office restarts the window, and this prototype will not invent a rule. So it shows you both dates and tells you which to quote.</p>' +
+          '<div class="tablewrap"><table class="metrics"><tr><th>If the clock runs from filing</th><td class="num">' + sample(fmt(k.due)) + '</td><td class="num">' + k.daysLeft + ' days left</td></tr>' +
+          '<tr><th>If the receiving office restarts it</th><td class="num">' + sample(fmt(k.dueIfRestart)) + '</td><td class="num">' + k.leftIfRestart + ' days left</td></tr></table></div>' +
+          '<p><strong>Quote the earlier date.</strong> Keep the transfer date written down: “transferred on X, received on Y, still no reply on Z” is the sentence an appellate authority acts on.</p>' +
+          '<p class="pill-row"><a class="btn" href="#/cases/C-701">Open the case file</a></p>';
+      }
+    },
+    oneline: {
+      t: 'Closed with a one-line remark',
+      w: 'the most important state in the product',
+      body: function () {
+        return '<p class="lead">This is not an error screen. It is the single most common ending, and the reason most people give up here is that nobody translates the sentence.</p>' +
+          '<div class="remarkbox" data-sample="true">“The matter has been examined and forwarded to the concerned office. The applicant may approach the concerned office for further action. Grievance is disposed of.”</div>' +
+          '<p>Five phrases, none of which name an action, a date or an office. The Disposal Decoder takes it apart and prices your three options in days.</p>' +
+          '<p class="pill-row"><a class="btn btn--primary" href="#/cases/C-418/decode">Open the Disposal Decoder</a></p>';
+      }
+    },
+    wrongforum: {
+      t: 'You filed here, and this was the wrong forum',
+      w: 'honest, with the recoverable and unrecoverable parts separated',
+      body: function () {
+        return '<p class="lead">It happens most often with State matters and with requests for information. Here is the honest position.</p>' +
+          '<h2>What is recoverable</h2><ul>' +
+          '<li>Your documents and your text — copy them out and reuse them at the right door today.</li>' +
+          '<li>Your reference, as proof that you tried. It is worth keeping and worth quoting.</li>' +
+          '<li>Any fee, in this forum ' + sample('(there is none — sample)') + '.</li></ul>' +
+          '<h2>What is not recoverable</h2><ul>' +
+          '<li>The days. If it sits the full ' + sample(W_REPLY + ' days') + ' before being closed as outside scope, those days are gone.</li>' +
+          '<li>The sequence, sometimes: a few forums have limitation periods that ran while you waited here.</li></ul>' +
+          '<h2>What to do in the next ten minutes</h2>' +
+          '<ol><li>Find the right door — the gate names it: <a href="#/">go back to the gate</a>.</li>' +
+          '<li>File there today. Do not wait for this one to be closed first.</li>' +
+          '<li>Keep this reference and mention it in the new filing, with its date. A demonstrated attempt is not a wasted one.</li></ol>';
+      }
+    },
+    attach: {
+      t: 'Your attachment was rejected',
+      w: 'compression and conversion offered before the failure, not after',
+      body: function () {
+        return '<p class="lead">The file was ' + sample('7.4 MB') + ' and the limit is ' + sample(LIMIT_MB + ' MB') + '. ' +
+          'Most portals stop here. There are three things worth trying first, and they are all client-side — the file never leaves this device.</p>' +
+          '<div class="compress"><p><strong>photo-of-receipt.heic</strong> — ' + sample('7.4 MB') + ', HEIC</p>' +
+          '<div class="bar"><i style="width:100%"></i></div>' +
+          '<ol><li>Convert HEIC to JPG — the format most portals accept ' + sample('(sample rule)') + '.</li>' +
+          '<li>Resize the long edge to 2000 px. A receipt is legible well below that.</li>' +
+          '<li>Re-encode at quality 75.</li></ol>' +
+          '<p><button class="btn btn--primary" type="button" data-act="compress">Try all three</button></p>' +
+          '<div id="compressout" aria-live="polite"></div></div>' +
+          '<h2>If it still will not fit</h2>' +
+          '<p>Split it: page one as a separate file, page two as another, named <span class="mono">receipt-1of2</span> and <span class="mono">receipt-2of2</span>. ' +
+          'And write in the text what the attachment shows — a grievance whose facts live only inside an image is weaker, because the officer reading it may never open the image.</p>';
+      }
+    },
+    appealwindow: {
+      t: 'The appeal window passed, and nobody told you',
+      w: 'plainly stated, with what is left rather than a dead end',
+      body: function () {
+        var c = caseById('C-120'), k = clockOf(c);
+        return '<p class="lead">The window on ' + esc(c.ref) + ' opened when the reply window ended on ' + sample(fmt(k.appealOpened)) +
+          ' and closed on ' + sample(fmt(k.appealDue)) + '. That was ' + Math.abs(k.appealLeft) + ' days ago. No alert was ever sent to you — which is exactly why this product runs a deadline radar.</p>' +
+          '<p class="big-no">Saying this plainly is more useful than pretending the rung is still there.</p>' +
+          '<h2>What is still open</h2>' +
+          '<div class="optioncard"><h3>1. A fresh grievance on the closure or the silence</h3>' +
+          '<p>The failure to reply is itself a fact you can file about, quoting the old reference. New facts, new clock. This is the strongest remaining move.</p>' +
+          '<span class="cost">Your time: about 15 minutes · their time: ' + sample(W_REPLY + ' days (sample)') + '</span>' +
+          '<p><a class="btn btn--primary" href="#/file">Start it</a></p></div>' +
+          '<div class="optioncard"><h3>2. Appeal anyway, with the delay explained</h3>' +
+          '<p>A late appeal may be entertained if the delay is explained in dates rather than adjectives: “no reply was received, no notification of the window was sent, I learnt of the closure on X”. ' +
+          'It may also be refused. Both outcomes are real, and neither costs you anything but the twenty minutes.</p>' +
+          '<span class="cost">Your time: about 20 minutes · outcome: uncertain, and we will not pretend otherwise</span></div>' +
+          '<div class="optioncard"><h3>3. Ask for the file movement in writing</h3>' +
+          '<p>“What action was taken on ' + esc(c.ref) + ', on which dates, by which office” is an information request. The answer is a document, and a document restarts conversations that a complaint cannot.</p>' +
+          '<span class="cost">Cost: ' + sample('₹10 (sample)') + ' · their time: ' + sample('30 days (sample)') + '</span>' +
+          '<p><a class="btn btn--quiet" href="#/elsewhere/rti">How that door works</a></p></div>' +
+          '<p class="note">What would have prevented this: an alert on the day the window opened, and another three days before it closed. That is the entire feature. It is on the ladder now.</p>';
+      }
+    },
+    noresponse: {
+      t: 'The department never responded at all',
+      w: 'a distinct state from “disposed”, with distinct options',
+      body: function () {
+        var c = caseById('C-120'), k = clockOf(c);
+        return '<p class="lead">' + esc(c.ref) + ' has been open ' + c.filedAgo + ' days. The reply window ended ' + Math.abs(k.over) +
+          ' days ago. Nothing has been recorded against the file — not even a refusal.</p>' +
+          '<p><strong>Why this is not the same as “disposed”:</strong> a closure gives you something to appeal against. Silence gives you nothing to argue with, ' +
+          'so the useful move is to create a fact rather than to contest one.</p>' +
+          '<h2>Three moves, in the order they work</h2>' +
+          '<ol><li><strong>Record the silence.</strong> Print the case file today. The dated file with no entries after ' + sample(fmt(ago(95))) + ' is your evidence.</li>' +
+          '<li><strong>File on the silence.</strong> A fresh grievance whose subject is “no reply to ' + esc(c.ref) + ' in ' + c.filedAgo + ' days” quotes the old reference and starts a clock that someone has to answer.</li>' +
+          '<li><strong>Ask for the file movement in writing.</strong> If the answer is “no action was taken”, that sentence, on paper, is worth more than three more grievances.</li></ol>' +
+          '<p class="pill-row"><a class="btn" href="#/cases/C-120">Open the case file</a><button class="btn btn--quiet" type="button" data-act="print">Print it</button></p>';
+      }
+    },
+    network: {
+      t: 'The network died mid-submission',
+      w: 'the uncertain state, designed as a state rather than an error',
+      body: function () {
+        return '<p class="lead">The request left the device and no answer came back. We do not know whether it was recorded, and we will not guess.</p>' +
+          '<p class="big-no">This is the state that produces duplicate filings, and the reference generated before submission is what prevents them.</p>' +
+          '<ul><li>Your reference already exists. Write it down before anything else.</li>' +
+          '<li>Retries reuse the same idempotency key, so a retry cannot create a second grievance.</li>' +
+          '<li>If it never confirms, the reference is still your proof of attempt, with a local timestamp.</li></ul>' +
+          '<p class="pill-row"><a class="btn btn--primary" href="#/file/review">Watch it happen: set the network control to “drops mid-submit”</a></p>';
+      }
+    },
+    session: {
+      t: 'You were signed out with unsaved work',
+      w: 'the draft survives; say so before anything else',
+      body: function () {
+        return '<p class="lead">Your text is still here. That is the first thing you needed to know, so it is the first thing on the screen.</p>' +
+          '<p>Drafts in this prototype live on this device only. Nothing about them was sent anywhere, and signing in again does not overwrite them.</p>' +
+          '<ul><li><strong>Saved on this device only — not sent anywhere.</strong> That sentence appears wherever a draft exists.</li>' +
+          '<li>On a shared or cyber-café machine, wipe it deliberately when you finish. Nothing here auto-clears behind your back, because auto-clearing has destroyed more work than it has protected.</li></ul>' +
+          '<p class="pill-row"><a class="btn" href="#/file">Back to my draft</a><button class="btn btn--danger" type="button" data-act="wipe">Wipe the draft from this device</button></p>' +
+          '<div id="wipeout" aria-live="polite"></div>';
+      }
+    },
+    duplicate: {
+      t: 'You submitted the same grievance twice',
+      w: 'structurally impossible, and explained rather than scolded',
+      body: function () {
+        return '<p class="lead">The second submission carried the same idempotency key as the first, so it resolved to the same grievance instead of creating a new one. No duplicate exists.</p>' +
+          '<p>This is the difference between a system that punishes a double tap and one that expects it. The key was generated on your device before the first attempt, ' +
+          'which is why a lost callback, a back button, a refresh or an impatient second tap all land on the same case.</p>' +
+          '<p class="note">Where a duplicate <em>does</em> hurt: filing the same facts again weeks later as a fresh grievance. That one has a new key, gets merged, and you lose the earlier date. ' +
+          'If you are unsure whether something was filed, look in the register before filing again.</p>' +
+          '<p class="pill-row"><a class="btn" href="#/cases">Check the register first</a></p>';
+      }
+    }
+  };
+  function viewFail(id) {
+    var f = FAILS[id];
+    if (!f) return view404('No failure screen named ' + id);
+    return '<p class="crumb"><a href="#/judge">← all failure states</a></p>' +
+      '<div class="sheet sheet--file"><p class="kicker">Failure state · ' + esc(f.w) + '</p>' +
+      '<h1 tabindex="-1">' + esc(f.t) + '</h1>' + f.body() + '</div>' + protoStrip();
+  }
+
+  /* ----- /judge ---------------------------------------------------- */
+  function viewJudge() {
+    var h = '<div class="sheet"><p class="kicker">For reviewers · about ninety seconds</p>' +
+      '<h1 tabindex="-1">Judge route — what to look at, in order</h1>' +
+      '<p class="lead">Every control on this page is live. Flip them while a case file is open in the other direction and watch the same data re-arrange.</p>' +
+      '<div class="togglebar" role="group" aria-label="Live preference toggles">' +
+      ['rail', 'card', 'path'].map(function (g) {
+        return '<button class="btn' + (P.grammar === g ? ' btn--primary' : '') + '" type="button" data-act="set" data-k="grammar" data-v="' + g + '" aria-pressed="' + (P.grammar === g) + '">Layout: ' + g + '</button>';
+      }).join('') + '</div>' +
+      '<div class="togglebar" role="group" aria-label="Register">' +
+      ['saral', 'standard', 'adhikarik'].map(function (r) {
+        return '<button class="btn' + (P.register === r ? ' btn--primary' : '') + '" type="button" data-act="set" data-k="register" data-v="' + r + '" aria-pressed="' + (P.register === r) + '">Register: ' + r + '</button>';
+      }).join('') + '</div>' +
+      '<div class="togglebar" role="group" aria-label="Text size, contrast, motion and assistance">' +
+      '<button class="btn" type="button" data-act="set" data-k="textScale" data-v="1">Text 1.0×</button>' +
+      '<button class="btn" type="button" data-act="set" data-k="textScale" data-v="1.3">Text 1.3×</button>' +
+      '<button class="btn" type="button" data-act="set" data-k="textScale" data-v="1.6">Text 1.6×</button>' +
+      '<button class="btn' + (P.contrast === 'high' ? ' btn--primary' : '') + '" type="button" data-act="set" data-k="contrast" data-v="' + (P.contrast === 'high' ? 'normal' : 'high') + '">High contrast: ' + (P.contrast === 'high' ? 'on' : 'off') + '</button>' +
+      '<button class="btn' + (P.motion === 'reduced' ? ' btn--primary' : '') + '" type="button" data-act="set" data-k="motion" data-v="' + (P.motion === 'reduced' ? 'full' : 'reduced') + '">Motion: ' + P.motion + '</button>' +
+      '<button class="btn' + (!agentsOn() ? ' btn--primary' : '') + '" type="button" data-act="toggle-agents">Assistance layer: ' + (agentsOn() ? 'on' : 'off — everything degrades to manual') + '</button>' +
+      '</div>' +
+      '<p class="small">Preferences are stored under <span class="mono">nagrik.v1</span>, the key all ten SETU-10 products read. Set the register here, open a sibling product, and it opens in that register.</p>' +
+      '</div>';
+
+    h += '<div class="sheet"><h2>The walkthrough</h2><ol class="judge-steps">' +
+      '<li><span class="sec">0:00–0:15</span><strong>Screen one is the eligibility gate, not a form.</strong> ' +
+      '<a href="#/">Open it</a>, click “That is mine” on the RTI row, and read the redirect: named forum, what to bring, what the clock is, and what is and is not recoverable. ' +
+      'The exclusion list is normally small print on a help page; the whole design move is making it the front door.</li>' +
+
+      '<li><span class="sec">0:15–0:35</span><strong>The case file, and the clock.</strong> ' +
+      '<a href="#/cases/C-418">Open case 00418</a>. Cover sheet, date stamp on every event, timeline down the margin, status as a rubber stamp. ' +
+      'The Ladder below shows four rungs and marks the one that is actually yours — with days, with what that rung can and cannot do.</li>' +
+
+      '<li><span class="sec">0:35–0:55</span><strong>The Disposal Decoder.</strong> ' +
+      '<a href="#/cases/C-418/decode">Open it</a>. The remark is taken apart phrase by phrase, then three real options are priced in days — plus the fourth nobody writes down, and the trap that a satisfaction rating is not an appeal.</li>' +
+
+      '<li><span class="sec">0:55–1:10</span><strong>Patra shows a diff, never a rewrite.</strong> ' +
+      '<a href="#/file">Open the composer</a> and press “Check my draft”. Accept and reject each change individually with the keyboard. ' +
+      'Every insertion is a bracketed blank; the fact guard counts the numbers and dates added to your text, and the count is zero by construction.</li>' +
+
+      '<li><span class="sec">1:10–1:30</span><strong>Three-state truth and the receipt.</strong> ' +
+      'Set the network control to “drops mid-submit”, then <a href="#/file/review">submit</a>. Watch not-submitted → uncertain → confirmed, with the reference issued before the attempt. ' +
+      'Then <a href="#/receipt/SUNWAI%2FE%2F2026%2F00418">open a receipt</a>, read “What did NOT happen”, and print it. The thermal variant is one button away.</li>' +
+      '</ol></div>';
+
+    h += '<div class="sheet"><h2>Failure states — every one is a designed screen</h2>' +
+      '<ul class="failgrid">' + Object.keys(FAILS).map(function (k) {
+        return '<li><a href="#/fail/' + k + '"><span class="fname">' + esc(FAILS[k].t) + '</span><span class="fwhat">' + esc(FAILS[k].w) + '</span></a></li>';
+      }).join('') + '</ul>' +
+      '<p class="small">Six of these come from the service brief; three are the generic ones this product cannot honestly skip. None of them is a toast.</p></div>';
+
+    h += '<div class="sheet"><h2>Steps and seconds</h2>' +
+      '<p class="small">Read this table with suspicion. It is a <strong>reconstructed</strong> comparison: this build did not fetch or time the live portal, ' +
+      'so the baseline column is a hand-estimated step count from documented flows, not a measurement. It is marked as sample data because that is what it is.</p>' +
+      '<div class="tablewrap"><table class="metrics" data-sample="true"><thead><tr><th scope="col">Job</th><th scope="col">Reconstructed baseline</th><th scope="col">SUNWAI</th><th scope="col">Change</th></tr></thead><tbody>' +
+      '<tr><td>Work out whether this forum can act at all</td><td class="num">not supported</td><td class="num">1 screen, 8 questions</td><td>the job nobody currently has</td></tr>' +
+      '<tr><td>File in the right place</td><td class="num">~11 steps</td><td class="num">4 steps</td><td class="num">−64%</td></tr>' +
+      '<tr><td>Find out what actually happened</td><td class="num">~6 steps, then a status word</td><td class="num">1 screen with the meaning attached</td><td class="num">−83%</td></tr>' +
+      '<tr><td>Escalate after a closure</td><td class="num">~9 steps, if you know the rung exists</td><td class="num">2 taps from the case file</td><td class="num">−78%</td></tr>' +
+      '<tr><td>Attach the right evidence</td><td class="num">generic upload box</td><td class="num">per-category checklist with reasons</td><td>not comparable</td></tr>' +
+      '</tbody></table></div>' +
+      '<p class="small">The honest version of gate 1: a timed twelve-persona study against the live portal has not been run. Until it is, treat these as design intent, not evidence.</p></div>';
+
+    h += '<div class="sheet"><h2>What we did not solve</h2><ul>' +
+      '<li><strong>The department still has to act.</strong> Nothing here makes an office answer. It shortens the distance between a citizen and the correct next move; it does not create capacity on the other side.</li>' +
+      '<li><strong>The exclusion list is reconstructed.</strong> Every entry needs verifying against the live portal before anyone relies on it. The gate is only as good as that list, and this build did not fetch it.</li>' +
+      '<li><strong>No appellate authority is named.</strong> That is deliberate, and it is also a gap: the most useful thing the real product could add is the actual designated officer for each office, pulled from the department’s own page.</li>' +
+      '<li><strong>The transfer clock rule is genuinely unknown to us.</strong> We show both dates rather than pick one. A real build must resolve it, per department.</li>' +
+      '<li><strong>Attachment compression is staged.</strong> The bytes are fictional. A real client-side encoder is a day of work and was not done.</li>' +
+      '<li><strong>Voice is browser-dependent.</strong> Read-aloud uses whatever voices the browser has. On many Indian devices the Hindi voice is absent, so the text is always printed.</li>' +
+      '<li><strong>Screen-reader testing is unverified.</strong> The structure was built to the ARIA patterns and keyboard-tested, but no NVDA or TalkBack session is recorded for this build.</li>' +
+      '<li><strong>No real drafts store.</strong> Drafts live in memory for the session; the foundation asks for encrypted IndexedDB, and that is not built.</li>' +
+      '</ul></div>';
+
+    h += '<div class="sheet"><h2>Papers</h2><ul>' +
+      '<li><a href="docs/fingerprint.md">docs/fingerprint.md</a> — the case-as-physical-file decision and why status is a stamp</li>' +
+      '<li><a href="research/evidence.md">research/evidence.md</a> — the ledger. Every row is ASSUMED tier for this build, which is why every figure in the UI is marked sample</li>' +
+      '<li><a href="docs/demo-script.md">docs/demo-script.md</a> — the same ninety seconds, written out</li>' +
+      '<li><a href="README.md">README.md</a> · <a href="../index.html">the SETU-10 hub</a></li>' +
+      '</ul></div>' + protoStrip();
+    return h;
+  }
+
+  function view404(msg) {
+    return '<div class="sheet"><h1 tabindex="-1">That address does not exist here</h1>' +
+      '<p class="lead">' + esc(msg || '') + '</p>' +
+      '<p>What is wrong: the part of the address after the <span class="mono">#</span> does not match any screen in this product. ' +
+      'Where: the address bar. How to fix it: use a link below, or edit the address to <span class="mono">#/</span>.</p>' +
+      '<p class="pill-row"><a class="btn btn--primary" href="#/">The gate</a><a class="btn" href="#/cases">My cases</a><a class="btn btn--quiet" href="#/judge">Judge route</a></p></div>';
+  }
+
+  /* ---------- 7. router ------------------------------------------- */
+  var TITLES = {
+    '': 'Eligibility gate', 'file': 'File a grievance', 'cases': 'My cases', 'judge': 'Judge route'
+  };
+  function render() {
+    var hash = location.hash.replace(/^#/, '');
+    if (!hash || hash === '/') hash = '/';
+    var seg = hash.split('/').filter(function (s) { return s.length; });
+    var html, title = 'SUNWAI';
+    if (seg.length === 0) { html = viewGate(); title = 'Eligibility gate'; }
+    else if (seg[0] === 'elsewhere') { html = viewElsewhere(seg[1]); title = 'Right door'; }
+    else if (seg[0] === 'file') {
+      if (seg[1] === 'authority') { html = viewAuthority(); title = 'Which office'; }
+      else if (seg[1] === 'evidence') { html = viewEvidence(); title = 'Evidence kit'; }
+      else if (seg[1] === 'review') { html = viewReview(); title = 'Review and submit'; }
+      else { html = viewFile(); title = 'Compose'; }
+    }
+    else if (seg[0] === 'cases') {
+      if (!seg[1]) { html = viewCases(); title = 'My cases'; }
+      else if (seg[2] === 'decode') { html = viewDecode(seg[1]); title = 'Disposal Decoder'; }
+      else if (seg[2] === 'appeal') { html = viewAppeal(seg[1]); title = 'Appeal'; }
+      else { html = viewCase(seg[1]); title = 'Case file'; }
+    }
+    else if (seg[0] === 'receipt') { html = viewReceipt(seg.slice(1).join('/')); title = 'Receipt'; }
+    else if (seg[0] === 'fail') { html = viewFail(seg[1]); title = 'Failure state'; }
+    else if (seg[0] === 'judge') { html = viewJudge(); title = 'Judge route'; }
+    else html = view404('#' + hash);
+
+    var v = $('#view');
+    v.innerHTML = html;
+    document.title = 'SUNWAI · सुनवाई — ' + title;
+    $$('.mainnav a').forEach(function (a) {
+      var target = a.getAttribute('href').replace(/^#/, '');
+      var on = (target === '/' && seg.length === 0) || (target !== '/' && hash.indexOf(target) === 0);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    var h1 = $('#view h1');
+    if (h1 && window.__sunwaiBooted) { h1.setAttribute('tabindex', '-1'); h1.focus(); }
+    window.__sunwaiBooted = true;
+    startTicker();
+  }
+  window.addEventListener('hashchange', render);
+
+  /* ---------- 8. actions ------------------------------------------ */
+  function speak(txt, lang) {
+    try {
+      if (!('speechSynthesis' in window)) return false;
+      var u = new SpeechSynthesisUtterance(txt);
+      u.lang = lang || 'en-IN'; u.rate = 0.95;
+      window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
+      return true;
+    } catch (e) { return false; }
+  }
+  function redact(s) {
+    return String(s)
+      .replace(/\b[A-Z]{5}\d{4}[A-Z]\b/g, 'XXXXX####X')
+      .replace(/\b\d{4}\s?\d{4}\s?\d{4}\b/g, 'XXXX XXXX ####')
+      .replace(/\b([6-9])\d{4}(\d{4})\b/g, '$1XXXX$2')
+      .replace(/\b[\w.+-]+@[\w-]+\.[\w.]+\b/g, 'name@masked')
+      .replace(/(Name:\s*)([^\n]+)/g, function (m, pre, nm) {
+        return pre + nm.split(/\s+/).map(function (w) {
+          return w.charAt(0) + new Array(Math.max(2, w.length)).join('*');
+        }).join(' ');
+      });
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!b) return;
+    var act = b.getAttribute('data-act');
+
+    if (act === 'gate-next') { gateStep++; render(); say('Question ' + (gateStep + 1) + ' of ' + GATE_Q.length); return; }
+    if (act === 'gate-back') { gateStep = Math.max(0, gateStep - 1); render(); return; }
+    if (act === 'gate-reset') { gateStep = 0; render(); return; }
+    if (act === 'case-next') { caseCursor++; render(); return; }
+    if (act === 'case-prev') { caseCursor--; render(); return; }
+
+    if (act === 'rasta') {
+      var q = $('#rastaq') ? $('#rastaq').value : '';
+      var r = rasta(q), out = $('#rastaout');
+      if (!q.trim()) { out.innerHTML = '<p class="err"><b>Nothing typed.</b> Type the problem in any language or script — for example <span class="mono">pension nahi aayi</span> — and press Find the door.</p>'; return; }
+      if (!r) {
+        out.innerHTML = '<div class="suggest"><p><strong>No match in the alias table.</strong> That is a gap in a hand-built table, not a judgement on your words. ' +
+          'The eight questions above cover it either way — or file under “Some other Central Government service”, which is a real answer.</p>' +
+          '<p><a class="btn btn--quiet" href="#/file">Go to filing</a></p></div>';
+        say('No match found. Use the eight questions above.'); return;
+      }
+      if (r.go.forum) {
+        var f = FORUMS[r.go.forum];
+        out.innerHTML = '<div class="suggest"><p class="pill-row"><span class="chip chip--rule">§ Official rule — reconstructed</span></p>' +
+          '<p><strong>Matched “' + esc(r.matched) + '”. This is not a matter for this desk.</strong> Right door: ' + esc(f.name) + '.</p>' +
+          '<p><a class="btn btn--primary" href="#/elsewhere/' + r.go.forum + '">Why, and what to bring</a></p></div>';
+        say('That belongs to ' + f.name);
+      } else {
+        var cat = CATS[r.go.cat];
+        out.innerHTML = '<div class="suggest"><p class="pill-row"><span class="chip chip--rule">§ Official rule — reconstructed</span></p>' +
+          '<p><strong>Matched “' + esc(r.matched) + '”.</strong> This desk can act. Category: <strong>' + esc(cat.label) + '</strong> — ' + esc(cat.dept) + '.</p>' +
+          '<p><button class="btn btn--primary" type="button" data-act="pickcat" data-cat="' + r.go.cat + '" data-go="1">Use this category and start writing</button></p></div>';
+        say('This desk can act. Category: ' + cat.label);
+      }
+      return;
+    }
+
+    if (act === 'pickcat') {
+      draft.cat = b.getAttribute('data-cat');
+      if (b.getAttribute('data-go')) { location.hash = '#/file'; return; }
+      render(); say('Category set to ' + CATS[draft.cat].label); return;
+    }
+    if (act === 'clear-text') {
+      draft.text = ''; draft.seeded = false; draft.changes = []; draft.acc = {};
+      render(); var ta = $('#gtext'); if (ta) ta.focus(); say('Text cleared. Write your own.'); return;
+    }
+    if (act === 'check-draft') {
+      var ta2 = $('#gtext'); if (ta2) draft.text = ta2.value;
+      if (!draft.text.trim()) {
+        draft.changes = [];
+        say('Nothing to check yet.');
+        var host = $('#gcount');
+        if (host) host.insertAdjacentHTML('afterend', '<p class="err"><b>Nothing written yet.</b> Write what happened first — even one sentence. The check works on your words; it has none of its own.</p>');
+        return;
+      }
+      draft.changes = analyse(draft.text); draft.acc = {};
+      chainPush('draft checked, ' + draft.changes.length + ' suggestions');
+      render();
+      say(draft.changes.length + ' suggestions. Each one is accept or reject, separately.');
+      var f2 = $('.changecard button'); if (f2) f2.focus();
+      return;
+    }
+    if (act === 'acc' || act === 'rej') {
+      var cid = b.getAttribute('data-cid');
+      draft.acc[cid] = (act === 'acc');
+      var scrollY = window.scrollY; render(); window.scrollTo(0, scrollY);
+      var again = $('[data-act="' + act + '"][data-cid="' + cid + '"]'); if (again) again.focus();
+      say(act === 'acc' ? 'Change accepted.' : 'Change rejected. Your words are unchanged.');
+      return;
+    }
+    if (act === 'acc-all' || act === 'rej-all') {
+      draft.changes.forEach(function (c) { draft.acc[c.id] = (act === 'acc-all'); });
+      var y2 = window.scrollY; render(); window.scrollTo(0, y2);
+      say(act === 'acc-all' ? 'All changes accepted.' : 'All changes rejected. Your text is exactly as you wrote it.');
+      return;
+    }
+    if (act === 'ev') {
+      draft.ev[b.getAttribute('data-item')] = b.getAttribute('data-val');
+      var y3 = window.scrollY; render(); window.scrollTo(0, y3);
+      say('Marked.'); return;
+    }
+    if (act === 'fake-attach') {
+      $('#attachout').innerHTML = '<div class="err"><b>File too large — and here is the fix, not just the refusal</b>' +
+        '<p><span class="mono">photo-of-receipt.heic</span> is ' + sample('7.4 MB') + ' in HEIC. The limit is ' + sample(LIMIT_MB + ' MB') +
+        ' and HEIC is usually not accepted ' + sample('(sample rules)') + '. Both are fixable on this device.</p>' +
+        '<p><a class="btn btn--primary" href="#/fail/attach">Convert and compress it</a></p></div>';
+      say('That file is too large. A conversion path is offered.');
+      return;
+    }
+    if (act === 'compress') {
+      var out2 = $('#compressout');
+      out2.innerHTML = '<p class="small">Converting HEIC to JPG…</p><div class="bar"><i style="width:60%"></i></div>';
+      setTimeout(function () {
+        out2.innerHTML = '<p class="small">Resizing the long edge to 2000 px, re-encoding at quality 75…</p><div class="bar"><i style="width:88%"></i></div>';
+        setTimeout(function () {
+          out2.innerHTML = '<div class="statebox statebox--confirmed"><h3>Fits now</h3>' +
+            '<p><span class="mono">photo-of-receipt.jpg</span> — ' + sample('1.1 MB') + ', JPG, 2000 px. ' +
+            'Text in the receipt is still legible at this size; the compression demo here is staged, with invented byte counts.</p>' +
+            '<p class="small">Nothing was uploaded. There is no server behind this page.</p></div>';
+          say('The file now fits. 1.1 megabytes, JPG.');
+        }, 700);
+      }, 600);
+      return;
+    }
+
+    if (act === 'submit' || act === 'retry') {
+      if (!draft.ref) { draft.ref = newRef(); draft.idem = newIdem(); }
+      draft.attempts++;
+      chainPush(act === 'submit' ? 'submit attempt 1 with key ' + draft.idem : 'retry attempt ' + draft.attempts);
+      if (net === 'ok') {
+        draft.state = 'confirmed'; chainPush('confirmed by server (simulated)');
+        render(); say('Confirmed. Filed. The department has ' + W_REPLY + ' days.');
+      } else {
+        draft.state = 'uncertain'; render();
+        say('Sent, but not confirmed. This is the uncertain state. Your reference is ' + chunkRef(draft.ref));
+        if (net === 'uncertain' && draft.attempts < 3) {
+          setTimeout(function () {
+            draft.attempts++; chainPush('automatic retry ' + draft.attempts + ' with the same key');
+            draft.state = 'confirmed'; chainPush('confirmed by server (simulated)');
+            if (location.hash.indexOf('/file/review') >= 0) { render(); }
+            say('Now confirmed on retry ' + draft.attempts + '. No duplicate was created, because the key never changed.');
+          }, 2600);
+        }
+      }
+      return;
+    }
+    if (act === 'submit-appeal') {
+      var host2 = $('#appealstate');
+      var aref = newRef();
+      chainPush('appeal prepared, reference ' + aref);
+      host2.innerHTML = '<div class="statebox"><h3>State: not submitted</h3>' +
+        '<p class="big-no">Nothing has left this device. The appeal reference <span class="mono">' + esc(aref) + '</span> ' + sample('(sample)') + ' was generated here, before any attempt.</p>' +
+        '<p>Fill the two bracketed blanks first — an appeal that does not name the action it wants is answered with another description.</p>' +
+        '<p class="pill-row"><a class="btn btn--primary" href="#/receipt/' + encodeURIComponent(aref) + '">Open the receipt for this attempt</a>' +
+        '<button class="btn btn--quiet" type="button" data-act="print">Print and hand it in</button></p></div>';
+      say('Appeal prepared, not submitted. Reference generated on this device.');
+      host2.querySelector('h3').setAttribute('tabindex', '-1');
+      host2.querySelector('h3').focus();
+      return;
+    }
+    if (act === 'draft-reminder') {
+      var c2 = caseById(b.getAttribute('data-id')), k2 = clockOf(c2);
+      b.insertAdjacentHTML('afterend',
+        '<div class="finaltext"><strong>Reminder — draft</strong><br>' +
+        'Reminder on grievance ' + esc(c2.ref) + ', registered ' + fmt(k2.filed) + ' with ' + esc(c2.dept) + '.<br>' +
+        'No reply has been received. Day ' + k2.age + ' of the ' + W_REPLY + '-day window ' + sample('(sample rule)') + '.<br>' +
+        'The request was: ' + esc(c2.asked) + '<br>' +
+        'I request that the grievance be examined and a reply issued.</div>' +
+        '<p class="small">Every line is copied from your own case record. A reminder does not restart the clock, and adding new facts here is the commonest mistake — file those separately.</p>');
+      b.setAttribute('disabled', 'disabled');
+      say('Reminder drafted from your case record.');
+      return;
+    }
+
+    if (act === 'print') { window.print(); return; }
+    if (act === 'thermal') { thermal = !thermal; render(); say(thermal ? '58 millimetre thermal width.' : 'A4 width.'); return; }
+    if (act === 'share') {
+      var host3 = $('#shareout');
+      var body = 'SUNWAI — case summary (personal details masked)\n' +
+        'Reference: ' + (decodeURIComponent(location.hash.split('/receipt/')[1] || '') || draft.ref || '(none yet)') + '\n' +
+        'Name: Ramesh Kumar Sharma\nMobile: 9876543210\nPAN: ABCDE1234F\nEmail: ramesh.k@example.com\n' +
+        'Filed: ' + fmt(TODAY) + ' (sample)\nStatus: see the case file\n' +
+        'Shared from an independent UX prototype. Not an official document.';
+      host3.innerHTML = '<div class="share"><label class="lbl" for="sharebox">Redacted, ready for WhatsApp</label>' +
+        '<textarea id="sharebox" readonly>' + esc(redact(body)) + '</textarea>' +
+        '<p class="small">Masked by default, because people screenshot receipts into family groups. The reference stays — it is not personal, and it is the only part anyone needs.</p>' +
+        '<p><button class="btn btn--quiet" type="button" data-act="copyshare">Copy this text</button></p></div>';
+      say('Redacted text ready. Identifiers masked.');
+      $('#sharebox').focus(); $('#sharebox').select();
+      return;
+    }
+    if (act === 'copyshare') {
+      var t2 = $('#sharebox'); t2.select();
+      try { document.execCommand('copy'); say('Copied.'); } catch (er) { say('Copy blocked by the browser. Select the text and copy it manually.'); }
+      return;
+    }
+    if (act === 'wipe') {
+      draft = { cat: '', text: '', acc: {}, changes: [], ev: {}, attach: [], ref: null, idem: null, state: 'not-submitted', attempts: 0, seeded: false };
+      $('#wipeout').innerHTML = '<div class="statebox statebox--confirmed"><h3>Wiped from this device</h3>' +
+        '<p>The draft is gone from this browser. Nothing was ever sent anywhere, so there is nothing to withdraw.</p></div>';
+      say('Draft wiped from this device.');
+      return;
+    }
+    if (act === 'dropblock') { b.closest('.changecard').remove(); say('Line removed from the appeal.'); return; }
+    if (act === 'speak') {
+      var box = document.getElementById(b.getAttribute('data-target'));
+      var hi = box.querySelector('[data-speak-hi]');
+      var en = box.querySelector('[data-speak-en]');
+      var useHi = P.script !== 'roman' && hi;
+      var txt = (useHi ? hi : en).textContent.replace(/\s+/g, ' ').trim();
+      var ok = speak(txt, useHi ? 'hi-IN' : 'en-IN');
+      if (!ok) box.insertAdjacentHTML('beforeend', '<p class="small">This browser has no speech voice available. The three sentences are printed above — that is why they are always printed.</p>');
+      return;
+    }
+    if (act === 'toggle-agents') {
+      P.agents = agentsOn() ? 'off' : 'on'; saveProfile(); applyProfile(); render();
+      say(agentsOn() ? 'Assistance on.' : 'Assistance off. Every assisted step now shows its manual path.');
+      return;
+    }
+    if (act === 'set') {
+      var k3 = b.getAttribute('data-k'), v3 = b.getAttribute('data-v');
+      P[k3] = (k3 === 'textScale') ? parseFloat(v3) : v3;
+      saveProfile(); applyProfile(); syncFit(); render();
+      say(k3 + ' set to ' + v3);
+      return;
+    }
+  });
+
+  document.addEventListener('input', function (e) {
+    if (e.target.id === 'gtext') {
+      draft.text = e.target.value; draft.seeded = false;
+      var c = $('#gcount');
+      if (c) {
+        var over = draft.text.length > LIMIT_CHARS;
+        c.innerHTML = nfIN.format(draft.text.length) + ' / ' + nfIN.format(LIMIT_CHARS) + ' characters ' +
+          (over ? '<strong style="color:var(--red)">— ' + nfIN.format(draft.text.length - LIMIT_CHARS) + ' over the limit. Split the extra into a second grievance rather than cutting the facts.</strong>' : '') +
+          ' <data class="sample" data-sample="true">(sample limit)</data>';
+      }
+    }
+    if (e.target.id === 'netsel') { net = e.target.value; say('Network simulation: ' + net); }
+    if (e.target.id === 'fitscale') {
+      P.textScale = parseFloat(e.target.value);
+      $('#fitscale-val').textContent = P.textScale.toFixed(2) + '×';
+      applyProfile(); saveProfile();
+    }
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.id === 'netsel') { net = e.target.value; say('Network simulation: ' + net); }
+  });
+
+  /* ---------- 9. Fit dialog (APG: trap, Esc, restore) -------------- */
+  var dlg = $('#fitdlg'), lastFocus = null;
+  function syncFit() {
+    $$('[data-fit]', dlg).forEach(function (btn) {
+      var k = btn.getAttribute('data-fit'), v = btn.getAttribute('data-val');
+      btn.setAttribute('aria-pressed', String(P[k] === v));
+    });
+    var sc = $('#fitscale'); if (sc) { sc.value = P.textScale; $('#fitscale-val').textContent = Number(P.textScale).toFixed(2) + '×'; }
+    var ex = $('#fit-export');
+    if (ex) ex.value = JSON.stringify({
+      v: 1, grammar: P.grammar, register: P.register, lang: P.lang, script: P.script,
+      textScale: P.textScale, contrast: P.contrast, motion: P.motion, agents: P.agents
+    }, null, 1);
+    var tg = $('#tagline'); if (tg) tg.textContent = t('tagline');
+    var n1 = $('#nav-gate'); if (n1) n1.textContent = t('nav.gate');
+    var n2 = $('#nav-file'); if (n2) n2.textContent = t('nav.file');
+    var n3 = $('#nav-cases'); if (n3) n3.textContent = t('nav.cases');
+  }
+  function openFit() {
+    lastFocus = document.activeElement;
+    syncFit();
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+    var f = $('[data-fit]', dlg); if (f) f.focus();
+  }
+  function closeFit() {
+    if (dlg.close) dlg.close(); else dlg.removeAttribute('open');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  $('#fitbtn').addEventListener('click', openFit);
+  $('#fitclose').addEventListener('click', closeFit);
+  dlg.addEventListener('cancel', function () { setTimeout(function () { if (lastFocus && lastFocus.focus) lastFocus.focus(); }, 0); });
+  dlg.addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab') return;
+    var f = $$('button, input, textarea, summary, a[href]', dlg).filter(function (n) { return !n.disabled && n.offsetParent !== null; });
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  dlg.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-fit]') : null;
+    if (!b) return;
+    var k = b.getAttribute('data-fit'), v = b.getAttribute('data-val');
+    P[k] = v; applyProfile(); saveProfile(); syncFit();
+    var y = window.scrollY; render(); window.scrollTo(0, y);
+    say(k + ' set to ' + v + '. Nothing you typed was lost.');
+  });
+  $('#fit-copy').addEventListener('click', function () {
+    var ta = $('#fit-export'); ta.select();
+    try { document.execCommand('copy'); say('Profile copied.'); } catch (e) { say('Copy blocked. Select the text and copy manually.'); }
+  });
+  $('#fit-download').addEventListener('click', function () {
+    var blob = new Blob([$('#fit-export').value], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'nagrik-profile.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    say('Profile downloaded as nagrik-profile.json');
+  });
+  $('#fit-import').addEventListener('click', function () {
+    var err = $('#fit-import-err');
+    try {
+      var got = JSON.parse($('#fit-export').value);
+      if (!got || typeof got !== 'object') throw new Error('not an object');
+      ['grammar', 'register', 'lang', 'script', 'contrast', 'motion', 'agents'].forEach(function (f) {
+        if (typeof got[f] === 'string') P[f] = got[f];
+      });
+      if (typeof got.textScale === 'number') P.textScale = Math.min(1.6, Math.max(0.85, got.textScale));
+      err.hidden = true;
+      applyProfile(); saveProfile(); syncFit(); render();
+      say('Profile applied.');
+    } catch (ex) {
+      err.hidden = false;
+      err.innerHTML = '<b>That is not readable as a profile.</b> It must be JSON with a v of 1 — for example ' +
+        '<span class="mono">{"v":1,"grammar":"path","register":"saral","textScale":1.3}</span>. ' +
+        'What we got starts with: <span class="mono">' + esc($('#fit-export').value.slice(0, 24)) + '</span>';
+    }
+  });
+  $('#fit-reset').addEventListener('click', function () {
+    Object.keys(DEFAULTS).forEach(function (k) { P[k] = DEFAULTS[k]; });
+    applyProfile(); saveProfile(); syncFit(); render(); say('Preferences reset to defaults.');
+  });
+
+  /* ---------- 10. the clock ticks. nothing else moves. ------------- */
+  var tickTimer = null;
+  function startTicker() {
+    if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
+    var host = $('#ticker'); if (!host) return;
+    if (P.motion === 'reduced') { host.textContent = ''; return; }
+    var seg = location.hash.split('/');
+    var c = caseById(seg[2] || ''); if (!c) return;
+    var k = clockOf(c);
+    var target = (c.state === 'closed' && k.appealDue) ? k.appealDue : k.due;
+    function paint() {
+      var ms = target - new Date();
+      var neg = ms < 0; ms = Math.abs(ms);
+      var d = Math.floor(ms / DAY), h = Math.floor(ms % DAY / 3600000), m = Math.floor(ms % 3600000 / 60000), s = Math.floor(ms % 60000 / 1000);
+      var p = function (x) { return (x < 10 ? '0' : '') + x; };
+      host.textContent = (neg ? 'over by ' : 'exactly ') + d + 'd ' + p(h) + ':' + p(m) + ':' + p(s) +
+        (neg ? '' : ' remaining') + ' — sample deadline, live count';
+    }
+    paint(); tickTimer = setInterval(paint, 1000);
+  }
+
+  /* ---------- boot ------------------------------------------------- */
+  P = loadProfile();
+  applyProfile();
+  syncFit();
+  chainPush('session opened on this device');
+  if (!location.hash) location.hash = '#/';
+  render();
+
+  /* keyboard shortcut for the rail user who does this ninety times a week */
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    var tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.key === 'g') { location.hash = '#/'; }
+    else if (e.key === 'c') { location.hash = '#/cases'; }
+    else if (e.key === 'n') { location.hash = '#/file'; }
+    else if (e.key === 'j') { location.hash = '#/judge'; }
+    else if (e.key === '?') { say('Shortcuts: g gate, n new grievance, c cases, j judge route.'); }
+  });
+})();
+</script>
+</body>
+</html>
